@@ -5,20 +5,23 @@ import { formatRupiah } from "./safe-number";
 
 /** Render struk menjadi teks monospace agar struktur tetap rapi di WhatsApp. */
 export function receiptToText(config: ReceiptConfigData, data: ReceiptData): string {
-  const width = config.paperWidth === 80 ? 48 : 32;
+  // 28 karakter monospace aman di bubble WhatsApp HP (32 pernah terbungkus).
+  const width = 28;
   const divider = (DIVIDER_STYLE[config.dividerStyle] ?? DIVIDER_STYLE.DASH).slice(0, width);
 
   const center = (value: string) => {
-    const text = (value || "").slice(0, width);
+    const text = value || "";
+    if (text.length >= width) return text;
     const left = Math.max(0, Math.floor((width - text.length) / 2));
     return " ".repeat(left) + text;
   };
 
   const row = (label: string, value: string | number) => {
     const right = String(value ?? "");
-    const maxLabel = Math.max(0, width - right.length - 1);
-    const left = (label || "").slice(0, maxLabel);
-    return left + " ".repeat(Math.max(1, width - left.length - right.length)) + right;
+    if (label.length + 1 + right.length <= width) {
+      return label + " ".repeat(width - label.length - right.length) + right;
+    }
+    return label + "\n" + " ".repeat(Math.max(0, width - right.length)) + right;
   };
 
   const money = (value: unknown) => formatRupiah(value).replace("Rp ", "");
@@ -41,7 +44,7 @@ export function receiptToText(config: ReceiptConfigData, data: ReceiptData): str
 
   lines.push(divider);
   for (const item of data.items) {
-    lines.push(item.productName.slice(0, width));
+    lines.push(item.productName);
     lines.push(row(`  ${item.qty} x ${money(item.unitPrice)}`, money(item.subtotal)));
   }
 
