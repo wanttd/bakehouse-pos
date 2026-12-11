@@ -83,8 +83,8 @@ function TotalCell({
           : "text-stone-900";
   return (
     <div className={className}>
-      <p className="text-[9px] uppercase leading-tight text-stone-500">{label}</p>
-      <p className={`text-[12px] font-bold tabular-nums ${toneClass}`}>{value}</p>
+      <p className="text-[8px] uppercase leading-tight text-stone-500">{label}</p>
+      <p className={`text-[11px] font-bold tabular-nums ${toneClass}`}>{value}</p>
     </div>
   );
 }
@@ -420,8 +420,8 @@ export function ShiftReportView({ summary, mode, printedAt, brand, part = "ALL" 
           </table>
 
           {reconciled ? (
-            <div className="mt-2 grid grid-cols-4 gap-2 rounded-xl border border-stone-200 bg-stone-50 p-2.5 text-center">
-              <TotalCell label="Total Stok" value={totalInitial} />
+            <div className="mt-2 grid grid-cols-7 gap-1 rounded-xl border border-stone-200 bg-stone-50 p-2.5 text-center">
+              <TotalCell label="Stok Awal" value={totalInitial} />
               <TotalCell label="Total Transfer Masuk" value={totalIn} />
               <TotalCell label="Total Pemakaian" value={totalUsage} />
               <TotalCell label="Total Sales" value={totalSold} />
@@ -431,9 +431,8 @@ export function ShiftReportView({ summary, mode, printedAt, brand, part = "ALL" 
                 label="Total Selisih"
                 value={totalVariance > 0 ? `+${totalVariance}` : totalVariance}
                 tone={totalVariance === 0 ? "green" : "rose"}
-                className="col-span-2"
               />
-              <div className="col-span-4 border-t border-stone-200 pt-1.5">
+              <div className="col-span-7 border-t border-stone-200 pt-1.5">
                 <span
                   className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold ${
                     varianceItems === 0
@@ -454,7 +453,7 @@ export function ShiftReportView({ summary, mode, printedAt, brand, part = "ALL" 
                   </b>
                 </span>
               </div>
-              <div className="col-span-4 text-[10px] text-stone-500">
+              <div className="col-span-7 text-[10px] text-stone-500">
                 Status Verifikasi:{" "}
                 <b
                   className={
