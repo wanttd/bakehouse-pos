@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, MessageCircle, Printer, Send, XCircle } from "lucide-react";
+import { CheckCircle2, Download, Loader2, MessageCircle, Printer, Send, XCircle } from "lucide-react";
 import { ReceiptView, type ReceiptConfigData, type ReceiptData } from "./receipt-view";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,7 @@ import { PrintPortal } from "@/components/print-portal";
 import { nodeToJpegBlob, downloadBlob } from "@/lib/capture";
 import { isValidWhatsapp, normalizeWhatsapp, displayWhatsapp } from "@/lib/whatsapp";
 import { logReceiptSendAction } from "@/app/actions/receipt";
-import { formatRupiah } from "@/lib/safe-number";
-
-type ShareNavigator = Navigator & {
-  canShare?: (data?: ShareData) => boolean;
-  share?: (data: ShareData) => Promise<void>;
-};
+import { receiptToText } from "@/lib/receipt-text";
 
 export function ReceiptModal({
   open,
@@ -76,60 +71,24 @@ export function ReceiptModal({
       setError("Nomor WhatsApp tidak valid. Masukkan 9-15 digit, contoh 08xx atau 628xx.");
       return;
     }
-    const node = receiptRef.current;
-    if (!node) return;
 
     setError("");
     setStatus("working");
     setMessage("");
 
     const normalized = normalizeWhatsapp(wa);
-    const filename = `Struk-${data.invoiceNo}.jpeg`;
-    const waMessage = `Struk ${data.invoiceNo} - ${config.headerTitle}\nTotal: ${formatRupiah(
-      data.total
-    )}\nTerima kasih telah berbelanja.`;
+    const receiptText = receiptToText(config, {
+      ...data,
+      customerWhatsapp: normalized,
+    });
+    // Backtick triple = blok monospace di WhatsApp agar struktur struk tetap rapi.
+    const waText = "```\n" + receiptText + "\n```";
 
-    let blob = jpegBlob;
-    if (!blob) {
-      try {
-        blob = await nodeToJpegBlob(node, 0.95);
-      } catch {
-        setStatus("error");
-        setMessage("Gagal membuat gambar struk. Coba lagi.");
-        return;
-      }
-    }
-
-    const file = new File([blob], filename, { type: "image/jpeg" });
-    const nav = navigator as ShareNavigator;
-    let shared = false;
-    let note = "";
-
-    if (nav.canShare?.({ files: [file] }) && nav.share) {
-      try {
-        await nav.share({ files: [file], text: waMessage, title: `Struk ${data.invoiceNo}` });
-        shared = true;
-        note =
-          "Struk .jpeg dibagikan lewat Share Sheet. Pilih WhatsApp & chat tujuan - file otomatis terlampir.";
-      } catch (shareError) {
-        if ((shareError as Error)?.name === "AbortError") {
-          setStatus("idle");
-          setMessage("Berbagi dibatalkan. Struk tidak dikirim.");
-          return;
-        }
-      }
-    }
-
-    if (!shared) {
-      downloadBlob(blob, filename);
-      window.open(
-        `https://wa.me/${normalized}?text=${encodeURIComponent(waMessage)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-      note =
-        "File .jpeg diunduh & chat WhatsApp dibuka. WhatsApp tidak mengizinkan lampiran otomatis lewat tautan, jadi lampirkan file struk secara manual di chat.";
-    }
+    window.open(
+      `https://wa.me/${normalized}?text=${encodeURIComponent(waText)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
 
     const res = await logReceiptSendAction({
       transactionId,
@@ -141,12 +100,28 @@ export function ReceiptModal({
 
     if (res.ok) {
       setStatus("sent");
-      setMessage(`${note} Tercatat untuk ${displayWhatsapp(wa)}.`);
+      setMessage(`Chat WhatsApp dibuka dengan struk teks untuk ${displayWhatsapp(wa)}.`);
       router.refresh();
       onSent?.();
     } else {
       setStatus("error");
       setMessage(res.error ?? "Gagal mencatat pengiriman struk.");
+    }
+  }
+
+  async function handleDownloadJpeg() {
+    const node = receiptRef.current;
+    if (!node) return;
+    setStatus("working");
+    setMessage("");
+    try {
+      const blob = jpegBlob ?? (await nodeToJpegBlob(node, 0.95));
+      downloadBlob(blob, `Struk-${data.invoiceNo}.jpeg`);
+      setStatus("sent");
+      setMessage("Struk .jpeg berhasil diunduh.");
+    } catch {
+      setStatus("error");
+      setMessage("Gagal membuat gambar struk.");
     }
   }
 
@@ -187,9 +162,10 @@ export function ReceiptModal({
               />
             </div>
             <p className="mt-1 text-xs text-stone-500">
-              Tersimpan otomatis ke database Customer milik Teddy. Di Android/iOS file{" "}
-              <b>.jpeg</b> dibagikan via Share Sheet (pilih WhatsApp &amp; chat tujuan, file
-              terlampir otomatis). Di desktop file diunduh dan chat WhatsApp dibuka.
+              Struk dikirim sebagai <b>teks terformat</b> (monospace) lewat tautan{" "}
+              <code>wa.me</code> agar strukturnya tetap rapi di WhatsApp. Gunakan tombol{" "}
+              <b>Unduh Struk (.JPEG)</b> untuk file gambar. Nomor otomatis tersimpan ke database
+              Customer milik Teddy.
             </p>
             {error ? <Alert tone="error" className="mt-2">{error}</Alert> : null}
             {message ? (
@@ -212,7 +188,17 @@ export function ReceiptModal({
               ) : (
                 <Send className="h-4 w-4 shrink-0" />
               )}
-              {status === "working" ? "Membuat .jpeg..." : "Kirim Struk .jpeg ke WhatsApp Tujuan"}
+              {status === "working" ? "Memproses..." : "Kirim Struk ke WhatsApp (Teks)"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-2 w-full"
+              onClick={handleDownloadJpeg}
+              disabled={status === "working"}
+            >
+              <Download className="h-4 w-4 shrink-0" />
+              Unduh Struk (.JPEG)
             </Button>
           </div>
 
