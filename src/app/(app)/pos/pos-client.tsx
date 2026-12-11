@@ -215,36 +215,40 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
           </div>
         ) : (
           lines.map((line) => (
-            <div key={line.id} className="flex items-start gap-2 rounded-xl border border-stone-100 p-2">
-              <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-medium leading-snug text-stone-900">
-                  {line.name}
-                </p>
-                <p className="text-xs text-stone-500">{formatRupiah(line.price)}</p>
+            <div key={line.id} className="rounded-xl border border-stone-100 p-2">
+              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-sm font-medium leading-snug text-stone-900">
+                    {line.name}
+                  </p>
+                  <p className="text-xs text-stone-500">{formatRupiah(line.price)}</p>
+                </div>
+                <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => decrement(line.id)}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50"
+                      aria-label="Kurangi"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-7 text-center text-sm font-semibold">{line.qty}</span>
+                    <button
+                      type="button"
+                      onClick={() => addToCart(line)}
+                      disabled={line.qty >= line.stock}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50 disabled:opacity-40"
+                      aria-label="Tambah"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <p className="w-20 shrink-0 text-right text-sm font-semibold text-stone-900">
+                    {formatRupiah(line.subtotal)}
+                  </p>
+                </div>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => decrement(line.id)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50"
-                  aria-label="Kurangi"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="w-7 text-center text-sm font-semibold">{line.qty}</span>
-                <button
-                  type="button"
-                  onClick={() => addToCart(line)}
-                  disabled={line.qty >= line.stock}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50 disabled:opacity-40"
-                  aria-label="Tambah"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-              <p className="w-20 shrink-0 pt-1 text-right text-sm font-semibold text-stone-900">
-                {formatRupiah(line.subtotal)}
-              </p>
             </div>
           ))
         )}
