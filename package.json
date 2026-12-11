@@ -12,15 +12,18 @@
     "db:reset": "prisma migrate reset --force",
     "test:e2e": "node scripts/e2e-setup.cjs && node scripts/e2e.cjs && node scripts/e2e-cleanup.cjs",
     "netlify:init-db": "node scripts/make-netlify-schema.cjs && prisma generate --schema prisma/.netlify-schema.prisma && prisma db push --schema prisma/.netlify-schema.prisma && tsx prisma/seed.ts && prisma generate",
-    "cf:build": "opennextjs-cloudflare build",
+    "cf:build": "node scripts/cf-build.cjs",
     "cf:preview": "opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:db:schema": "wrangler d1 execute bakehouse-pos --remote --file=cloudflare/d1-schema.sql",
+    "cf:db:seed": "node scripts/make-d1-seed.cjs && wrangler d1 execute bakehouse-pos --remote --file=cloudflare/d1-seed.sql",
     "postinstall": "prisma generate"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@prisma/adapter-d1": "^7.10.1",
     "@prisma/client": "^6.0.0",
     "bcryptjs": "^3.0.0",
     "clsx": "^2.1.0",

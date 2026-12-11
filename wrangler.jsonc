@@ -8,6 +8,13 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bakehouse-pos",
+      "database_id": "4e760d58-4bca-44df-bc56-85bc9358fc6c"
+    }
+  ],
   "observability": {
     "enabled": true
   }

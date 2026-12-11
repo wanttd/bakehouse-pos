@@ -52,23 +52,33 @@ Kasir dapat mendaftar sendiri lewat halaman Register (role otomatis Kasir) atau 
 
 ## Deploy ke Cloudflare (Target PRD v6.5)
 
-Konfigurasi Cloudflare sudah disiapkan: `wrangler.jsonc`, `open-next.config.ts`, `public/_headers`, serta skrip build/deploy.
+Konfigurasi Cloudflare sudah disiapkan dan database **D1** sudah dibuat:
+
+- **Database D1:** `bakehouse-pos` (region APAC), binding `DB` di `wrangler.jsonc`
+- **Schema:** 19 tabel sudah diterapkan dari `cloudflare/d1-schema.sql`
+- **Seed awal:** akun `Teddy`, 10 produk, 2 cabang, profil toko & konfigurasi struk (`cloudflare/d1-seed.sql`)
 
 ```bash
-npm run cf:build      # build Next.js + transform OpenNext untuk Cloudflare
+npm run cf:build      # build Next.js + transform OpenNext (Prisma no-engine) lalu restore client lokal
 npm run cf:preview    # pratinjau lokal dengan workerd
-npx wrangler login    # sekali, atau set CLOUDFLARE_API_TOKEN
 npm run cf:deploy     # deploy ke Cloudflare Workers/Pages
 ```
 
-Set secret produksi:
+Perintah database D1:
 
 ```bash
-npx wrangler secret put DATABASE_URL
+npm run cf:db:schema  # terapkan schema ke D1 remote
+npm run cf:db:seed    # generate + terapkan seed awal ke D1 remote
+npx wrangler d1 execute bakehouse-pos --remote --command "SELECT * FROM Product"
+```
+
+Set secret produksi sebelum deploy:
+
+```bash
 npx wrangler secret put AUTH_SECRET
 ```
 
-**Catatan penting database di Cloudflare:** Prisma membutuhkan koneksi database yang kompatibel dengan runtime Workers &mdash; gunakan PostgreSQL (Supabase/Neon lewat Cloudflare Hyperdrive) dengan Prisma driver adapter untuk Workers, atau **Cloudflare D1** dengan `@prisma/adapter-d1`. Tanpa adapter tersebut, query Prisma tidak dapat berjalan di edge meski build berhasil.
+**Cara kerja database:** `src/lib/prisma.ts` mendeteksi runtime Workers dan memakai `@prisma/adapter-d1` dengan binding `DB`; di lokal tetap memakai SQLite (`dev.db`). `npm run cf:build` otomatis men-generate Prisma Client tanpa native engine untuk Workers, lalu mengembalikan client lokal setelah build.
 
 **Catatan `_redirects`:** aturan SPA `/* /index.html 200` dari PRD **tidak dipakai** karena aplikasi ini server-rendered (bukan SPA statis) &mdash; aturan tersebut akan memutus routing server. File `_headers` (keamanan & cache) sudah disertakan di `public/`.
 
