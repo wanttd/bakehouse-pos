@@ -201,7 +201,10 @@ export function TransferClient({
             const queued = queuedByProduct.get(product.id) ?? 0;
             const displayStock = product.stock + queued;
             return (
-              <div key={product.id} className="flex items-center gap-2 py-2.5">
+              <div
+                key={product.id}
+                className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:gap-2"
+              >
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-sm font-medium leading-snug text-stone-900">
                     {product.name}
@@ -222,7 +225,7 @@ export function TransferClient({
                     ) : null}
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
+                <div className="flex shrink-0 items-center gap-1 self-end sm:self-auto">
                   <button
                     type="button"
                     onClick={() => setProductQty(product.id, (qty[product.id] ?? 0) - 1)}
