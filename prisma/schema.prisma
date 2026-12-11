@@ -1,0 +1,337 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  role         String   @default("CASHIER") // SUPER_ADMIN | CASHIER
+  branchId     String?
+  branch       Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  isActive     Boolean  @default(true)
+  isProtected  Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  shifts       Shift[]       @relation("CashierShifts")
+  transactions Transaction[] @relation("CashierTransactions")
+  decisions    Transaction[] @relation("ApproverDecisions")
+  transfers    StockTransfer[]
+  usages       StockUsage[]
+  auditLogs    AuditLog[]
+}
+
+model Branch {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  address   String?
+  phone     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  users        User[]
+  shifts       Shift[]
+  stocks       BranchStock[]
+  transactions Transaction[]
+  customers    Customer[]
+  receiptLogs  ReceiptLog[]
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  name      String
+  category  String
+  price     Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  stocks          BranchStock[]
+  transactionItems TransactionItem[]
+  transferItems   StockTransferItem[]
+  usages          StockUsage[]
+  opnameItems     ShiftStockOpname[]
+  discounts       Discount[]
+}
+
+model BranchStock {
+  id        String  @id @default(cuid())
+  branchId  String
+  productId String
+  qty       Int     @default(0)
+
+  branch  Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, productId])
+}
+
+model Shift {
+  id                  String    @id @default(cuid())
+  shiftCode           String?   @unique
+  branchId            String
+  cashierId           String
+  status              String    @default("ACTIVE") // ACTIVE | CLOSED
+  openedAt            DateTime  @default(now())
+  closedAt            DateTime?
+  openingCash         Int       @default(0)
+  actualModalCash     Int?
+  actualCashSales     Int?
+  vouchersDistributed Int       @default(0)
+  voucherNote         String?
+  closeNote           String?
+  opnameStatus        String    @default("NONE") // NONE | BALANCE | PENDING | VERIFIED
+  opnameAdminNote     String?
+  opnameVerifiedById  String?
+  opnameVerifiedAt    DateTime?
+  telegramStatus      String?   // SENT | FAILED | PENDING | NOT_CONFIGURED
+  createdAt           DateTime  @default(now())
+
+  branch      Branch      @relation(fields: [branchId], references: [id])
+  cashier     User        @relation("CashierShifts", fields: [cashierId], references: [id])
+  transactions Transaction[]
+  transfers   StockTransfer[]
+  usages      StockUsage[]
+  opnames     ShiftStockOpname[]
+
+  @@index([branchId, status])
+  @@index([cashierId, status])
+}
+
+model StockTransfer {
+  id          String   @id @default(cuid())
+  invoiceNo   String?  @unique
+  shiftId     String
+  branchId    String
+  userId      String
+  reference   String?
+  totalQty    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  shift  Shift              @relation(fields: [shiftId], references: [id])
+  user   User               @relation(fields: [userId], references: [id])
+  items  StockTransferItem[]
+}
+
+model StockTransferItem {
+  id          String @id @default(cuid())
+  transferId  String
+  productId   String
+  productName String
+  qty         Int
+
+  transfer StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  product  Product       @relation(fields: [productId], references: [id])
+}
+
+model StockUsage {
+  id          String   @id @default(cuid())
+  invoiceNo   String?
+  shiftId     String
+  branchId    String
+  userId      String
+  productId   String
+  productName String
+  qty         Int
+  category    String   // TESTER | SPOILAGE | OPERATIONAL
+  note        String?
+  createdAt   DateTime @default(now())
+
+  shift   Shift   @relation(fields: [shiftId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Transaction {
+  id               String    @id @default(cuid())
+  invoiceNo        String    @unique
+  branchId         String
+  shiftId          String
+  cashierId        String
+  paymentMethod    String    // CASH | QRIS
+  subtotal         Int       @default(0)
+  discountTotal    Int       @default(0)
+  discountLabel    String?
+  total            Int       @default(0)
+  paidAmount       Int       @default(0)
+  changeAmount     Int       @default(0)
+  qrisRef          String?
+  customerWhatsapp String?
+  status           String    @default("COMPLETED") // COMPLETED | EDIT_PENDING | VOID_PENDING | EDITED | VOIDED
+  requestType      String?   // EDIT | VOID
+  requestReason    String?
+  requestedAt      DateTime?
+  decidedById      String?
+  decidedAt        DateTime?
+  decisionNote     String?
+  snapshot         String?   // JSON text of items before a pending change
+  createdAt        DateTime  @default(now())
+
+  branch   Branch   @relation(fields: [branchId], references: [id])
+  shift    Shift    @relation(fields: [shiftId], references: [id])
+  cashier  User     @relation("CashierTransactions", fields: [cashierId], references: [id])
+  decidedBy User?   @relation("ApproverDecisions", fields: [decidedById], references: [id])
+  items    TransactionItem[]
+  receiptLogs ReceiptLog[]
+
+  @@index([branchId, createdAt])
+  @@index([shiftId, status])
+}
+
+model TransactionItem {
+  id            String @id @default(cuid())
+  transactionId String
+  productId     String
+  productName   String
+  unitPrice     Int
+  qty           Int
+  subtotal      Int
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId], references: [id])
+}
+
+model ShiftStockOpname {
+  id           String  @id @default(cuid())
+  shiftId      String
+  productId    String
+  productName  String
+  initialStock Int     @default(0)
+  transferredIn Int    @default(0)
+  soldQty      Int     @default(0)
+  usageQty     Int     @default(0)
+  systemStock  Int     @default(0)
+  physicalStock Int    @default(0)
+  variance     Int     @default(0)
+  note         String?
+
+  shift   Shift   @relation(fields: [shiftId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([shiftId, productId])
+}
+
+model Customer {
+  id                String    @id @default(cuid())
+  whatsapp          String    @unique
+  lastBranchId      String?
+  totalTransactions Int       @default(0)
+  totalSpend        Int       @default(0)
+  lastReceiptSentAt DateTime?
+  lastProductName   String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  lastBranch Branch?      @relation(fields: [lastBranchId], references: [id], onDelete: SetNull)
+  receiptLogs ReceiptLog[]
+}
+
+model ReceiptLog {
+  id            String   @id @default(cuid())
+  customerId    String
+  transactionId String?
+  branchId      String
+  whatsapp      String
+  total         Int      @default(0)
+  sentAt        DateTime @default(now())
+
+  customer    Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  transaction Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  branch      Branch       @relation(fields: [branchId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model ReceiptConfig {
+  id               String   @id @default("global")
+  paperWidth       Int      @default(58)
+  dividerStyle     String   @default("DASH") // DASH | DOUBLE | STAR
+  fontSize         String   @default("NORMAL") // NORMAL | COMPACT
+  showLogo         Boolean  @default(false)
+  logoUrl          String?
+  headerTitle      String   @default("MALANG STRUDEL BAKEHOUSE")
+  headerSubtitle   String?
+  showBranchAddress Boolean @default(true)
+  showBranchPhone  Boolean  @default(true)
+  showInvoiceNo    Boolean  @default(true)
+  showCashier      Boolean  @default(true)
+  showCustomerWa   Boolean  @default(true)
+  showPaymentMethod Boolean @default(true)
+  showItemCount    Boolean  @default(true)
+  footerMessage    String   @default("Terima Kasih Atas Kunjungan Anda\nOleh-Oleh Khas Malang")
+  socialMedia      String?
+  showQr           Boolean  @default(false)
+  qrUrl            String?
+  updatedAt        DateTime @updatedAt
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model StoreProfile {
+  id          String   @id @default("global")
+  brandName   String   @default("Malang Strudel Bakehouse")
+  tagline     String?
+  address     String?
+  phone       String?
+  socialMedia String?
+  logoDataUrl String?
+  updatedAt   DateTime @updatedAt
+}
+
+model StockCorrectionRequest {
+  id           String    @id @default(cuid())
+  kind         String // TRANSFER | USAGE
+  targetId     String
+  shiftId      String
+  branchId     String
+  requesterId  String
+  productId    String
+  productName  String
+  originalQty  Int
+  proposedQty  Int?
+  action       String // EDIT | DELETE
+  reason       String
+  status       String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  decidedById  String?
+  decidedAt    DateTime?
+  decisionNote String?
+  createdAt    DateTime  @default(now())
+
+  @@index([status])
+  @@index([shiftId])
+  @@index([targetId])
+}
+
+model Discount {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   @default("PERCENT") // PERCENT | NOMINAL
+  value     Int
+  minSpend  Int      @default(0)
+  productId String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}

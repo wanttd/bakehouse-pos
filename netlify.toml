@@ -1,0 +1,17 @@
+[build]
+  command = "node scripts/make-netlify-schema.cjs && npx prisma generate --schema prisma/.netlify-schema.prisma && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Wajib di Environment Variables Netlify:
+#   DATABASE_URL  -> connection string PostgreSQL (Supabase/Neon, dengan pooling)
+#   AUTH_SECRET   -> secret acak minimal 32 karakter
+#
+# Inisialisasi tabel database produksi sekali (dari mesin lokal dengan DATABASE_URL produksi):
+#   node scripts/make-netlify-schema.cjs
+#   npx prisma db push --schema prisma/.netlify-schema.prisma
