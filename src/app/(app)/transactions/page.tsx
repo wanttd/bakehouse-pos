@@ -190,7 +190,7 @@ export default async function TransactionsPage({
           </div>
           <SendSummaryButton
             shiftId={shift.id}
-            label="Kirim Ringkasan Shift (3 Bagian)"
+            label="Kirim Laporan Sementara"
             brand={{ name: profile.brandName, logoUrl: profile.logoDataUrl }}
           />
         </Card>
@@ -223,7 +223,7 @@ export default async function TransactionsPage({
                     <div className="mt-2">
                       <SendSummaryButton
                         shiftId={s.id}
-                        label="Kirim Ringkasan (.jpeg)"
+                        label="Kirim Laporan Sementara"
                         brand={{ name: profile.brandName, logoUrl: profile.logoDataUrl }}
                       />
                     </div>
