@@ -1,7 +1,6 @@
 import * as XLSX from "xlsx";
 import { getSessionUser } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
-import { ROLE } from "@/lib/constants";
+import { prisma } from "@/lib/prisma";import { ROLE } from "@/lib/constants";
 import { endOfWibDay, startOfWibDay, todayWibKey } from "@/lib/format";
 
 export async function GET(request: Request) {
@@ -16,8 +15,15 @@ export async function GET(request: Request) {
   const branchId = url.searchParams.get("branchId") || "";
   const shiftId = url.searchParams.get("shiftId") || "";
 
+  const activeBranches = await prisma.branch.findMany({
+    where: { isActive: true },
+    select: { id: true },
+  });
+  const activeIds = activeBranches.map((b) => b.id);
+  const scopedIds = branchId && activeIds.includes(branchId) ? [branchId] : activeIds;
+
   const dateWhere = { gte: startOfWibDay(from), lte: endOfWibDay(to) };
-  const branchWhere = branchId ? { branchId } : {};
+  const branchWhere = { branchId: { in: scopedIds } };
   const shiftWhere = shiftId ? { shiftId } : {};
 
   const [transactions, usages, shifts] = await Promise.all([

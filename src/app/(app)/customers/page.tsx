@@ -52,7 +52,7 @@ export default async function CustomersPage({
         orderBy,
         take: 300,
       }),
-      prisma.branch.findMany({ orderBy: { name: "asc" } }),
+      prisma.branch.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
       prisma.customer.count(),
       prisma.customer.count({ where: { createdAt: { gte: monthStart } } }),
       prisma.customer.count({ where: { totalTransactions: { gte: 2 } } }),

@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, Pencil, Phone, Plus, Store } from "lucide-react";
+import { MapPin, Pencil, Phone, Plus, Store, Trash2, TriangleAlert } from "lucide-react";
 import { saveBranchAction, type SettingsState } from "@/app/actions/settings";
+import { deleteBranchAction } from "@/app/actions/branch";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge, Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
@@ -16,6 +17,28 @@ export function BranchSettings({ branches }: { branches: BranchData[] }) {
   const [feedback, setFeedback] = useState<SettingsState>({});
   const [modalError, setModalError] = useState("");
   const [pending, startTransition] = useTransition();
+  const [deleteTarget, setDeleteTarget] = useState<BranchData | null>(null);
+  const [confirmText, setConfirmText] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+
+  function submitDelete() {
+    if (!deleteTarget) return;
+    setDeleteError("");
+    startTransition(async () => {
+      const res = await deleteBranchAction({
+        branchId: deleteTarget.id,
+        confirmText,
+      });
+      if (res.ok) {
+        setDeleteTarget(null);
+        setConfirmText("");
+        setFeedback({ ok: true, message: res.message });
+        router.refresh();
+      } else {
+        setDeleteError(res.error ?? "Gagal menghapus cabang.");
+      }
+    });
+  }
 
   function submit(fd: FormData) {
     setModalError("");
@@ -72,14 +95,28 @@ export function BranchSettings({ branches }: { branches: BranchData[] }) {
                 {b.isActive ? "Aktif" : "Nonaktif"}
               </Badge>
             </div>
-            <button
-              type="button"
-              onClick={() => setEditing(b)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50"
-              aria-label="Edit cabang"
-            >
-              <Pencil className="h-4 w-4" />
-            </button>
+            <div className="flex shrink-0 flex-col gap-1">
+              <button
+                type="button"
+                onClick={() => setEditing(b)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50"
+                aria-label="Edit cabang"
+              >
+                <Pencil className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteTarget(b);
+                  setConfirmText("");
+                  setDeleteError("");
+                }}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50"
+                aria-label="Hapus cabang"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
           </Card>
         ))}
       </div>
@@ -136,6 +173,63 @@ export function BranchSettings({ branches }: { branches: BranchData[] }) {
             {pending ? "Menyimpan..." : "Simpan Cabang"}
           </Button>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Hapus Cabang Permanen?"
+        description={deleteTarget?.name}
+      >
+        <div className="space-y-3">
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800">
+            <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" />
+            <div className="min-w-0">
+              <p className="font-semibold">Tindakan ini tidak dapat dibatalkan.</p>
+              <p className="mt-1 text-xs leading-relaxed">
+                Seluruh data cabang <b>{deleteTarget?.name}</b> ({deleteTarget?.code}) akan
+                dihapus permanen: shift &amp; laporan, transaksi, riwayat transfer masuk &amp;
+                pemakaian barang, stok opname, pengajuan koreksi, voucher, dan stok cabang. Akun
+                user tidak dihapus (cabang default-nya dikosongkan). Cabang yang masih memiliki
+                shift aktif tidak dapat dihapus.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <Label htmlFor="confirm-delete-branch">
+              Ketik kode cabang <b>{deleteTarget?.code}</b> untuk konfirmasi
+            </Label>
+            <Input
+              id="confirm-delete-branch"
+              value={confirmText}
+              onChange={(e) => setConfirmText(e.target.value)}
+              placeholder={deleteTarget?.code}
+              autoComplete="off"
+            />
+          </div>
+
+          {deleteError ? <Alert tone="error">{deleteError}</Alert> : null}
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={() => setDeleteTarget(null)}>
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              onClick={submitDelete}
+              disabled={
+                pending ||
+                !deleteTarget ||
+                confirmText.trim().toUpperCase() !== deleteTarget.code.toUpperCase()
+              }
+            >
+              <Trash2 className="h-4 w-4" />
+              Hapus Cabang Permanen
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

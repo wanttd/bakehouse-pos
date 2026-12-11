@@ -4,6 +4,7 @@ import { ReceiptText, Filter } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { getActiveShift, requireUser } from "@/lib/access";
 import { prisma } from "@/lib/prisma";
+import { getActiveBranchIds } from "@/lib/branches";
 import { getReceiptConfig, getStoreProfile } from "@/lib/settings";
 import { ROLE } from "@/lib/constants";
 import { formatDateTime, endOfWibDay, startOfWibDay } from "@/lib/format";
@@ -23,6 +24,7 @@ export default async function TransactionsPage({
   const isAdmin = user.role === ROLE.SUPER_ADMIN;
   const shift = isAdmin ? null : await getActiveShift(user.id);
   if (!isAdmin && !shift) redirect("/select-branch");
+  const activeBranchIds = await getActiveBranchIds();
 
   const params = await searchParams;
   const branchId = typeof params.branchId === "string" ? params.branchId : "";
@@ -33,7 +35,9 @@ export default async function TransactionsPage({
 
   const where: Prisma.TransactionWhereInput = {};
   if (isAdmin) {
-    if (branchId) where.branchId = branchId;
+    where.branchId = branchId && activeBranchIds.includes(branchId)
+      ? branchId
+      : { in: activeBranchIds };
     if (status) where.status = status;
     if (from || to) {
       where.createdAt = {
@@ -59,17 +63,22 @@ export default async function TransactionsPage({
       orderBy: { createdAt: "desc" },
       take: 100,
     }),
-    isAdmin ? prisma.branch.findMany({ orderBy: { name: "asc" } }) : Promise.resolve([]),
+    isAdmin ? prisma.branch.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }) : Promise.resolve([]),
     getReceiptConfig(),
     isAdmin
       ? prisma.shift.findMany({
-          where: { status: "ACTIVE" },
+          where: { status: "ACTIVE", branchId: { in: activeBranchIds } },
           include: { branch: true, cashier: true },
           orderBy: { openedAt: "asc" },
         })
       : Promise.resolve([]),
     isAdmin
-      ? prisma.transaction.count({ where: { status: { in: ["EDIT_PENDING", "VOID_PENDING"] } } })
+      ? prisma.transaction.count({
+          where: {
+            status: { in: ["EDIT_PENDING", "VOID_PENDING"] },
+            branchId: { in: activeBranchIds },
+          },
+        })
       : Promise.resolve(0),
     getStoreProfile(),
   ]);

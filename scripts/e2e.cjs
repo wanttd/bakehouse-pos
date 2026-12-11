@@ -47,6 +47,35 @@ async function login(page, username, password) {
     "Tab Profile menampilkan identitas & logo toko"
   );
 
+  // Cabang nonaktif tersembunyi dari data operasional + hapus cabang permanen
+  const testBranchCode = "TST" + Date.now().toString().slice(-5);
+  const testBranchName = "Cabang Tes " + testBranchCode;
+  await admin.getByRole("button", { name: /Tambah Cabang/ }).click();
+  await admin.fill("#branch-name", testBranchName);
+  await admin.fill("#branch-code", testBranchCode);
+  await admin.locator('input[name="isActive"]').uncheck();
+  await admin.getByRole("button", { name: /Simpan Cabang/ }).click();
+  await admin.getByText("Cabang baru ditambahkan.").waitFor({ timeout: 20000 });
+
+  await admin.goto(BASE + "/transactions");
+  ok(
+    (await admin.locator('select[name="branchId"] option', { hasText: testBranchName }).count()) === 0,
+    "Cabang nonaktif tersembunyi dari filter Transaksi"
+  );
+
+  await admin.goto(BASE + "/settings?tab=profile");
+  await admin
+    .locator("div.rounded-2xl.border", { hasText: testBranchName })
+    .last()
+    .getByRole("button", { name: "Hapus cabang" })
+    .click();
+  await admin.getByText("Hapus Cabang Permanen?").waitFor({ timeout: 10000 });
+  ok(true, "Pop-up peringatan hapus cabang muncul");
+  await admin.fill("#confirm-delete-branch", testBranchCode);
+  await admin.getByRole("button", { name: /Hapus Cabang Permanen/ }).click();
+  await admin.getByText(/beserta seluruh datanya berhasil dihapus/).waitFor({ timeout: 20000 });
+  ok(true, "Cabang berhasil dihapus permanen setelah konfirmasi");
+
   // Excel (.XLSX)
   await admin.goto(BASE + "/reports");
   const [xlsxDownload] = await Promise.all([

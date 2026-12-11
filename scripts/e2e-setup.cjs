@@ -33,6 +33,7 @@ const prisma = new PrismaClient();
     await prisma.shift.deleteMany({ where: { id: { in: ids } } });
   }
   await prisma.branchStock.updateMany({ data: { qty: 0 } });
+  await prisma.branch.deleteMany({ where: { code: { startsWith: "TST" } } });
   console.log("E2E setup selesai (testkasir tanpa shift, stok 0).");
   await prisma.$disconnect();
 })().catch((error) => {

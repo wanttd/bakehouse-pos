@@ -12,6 +12,7 @@ import {
   wibHour,
 } from "@/lib/format";
 import { getStoreProfile } from "@/lib/settings";
+import { getActiveBranchIds } from "@/lib/branches";
 import { groupSalesByPayment } from "@/lib/report-payments";
 import { formatRupiah } from "@/lib/safe-number";
 import type { ShiftSummary } from "@/lib/shift-summary";
@@ -37,12 +38,18 @@ export default async function ReportsPage({
   const branchFilter = typeof params.branchId === "string" ? params.branchId : "";
   const shiftFilter = typeof params.shiftId === "string" ? params.shiftId : "";
 
-  const lockedBranchId = isAdmin ? branchFilter || undefined : shift?.branchId;
+  const activeBranchIds = await getActiveBranchIds();
+  const lockedBranchId = isAdmin
+    ? branchFilter && activeBranchIds.includes(branchFilter)
+      ? branchFilter
+      : undefined
+    : shift?.branchId;
+  const scopeBranchIds = lockedBranchId ? [lockedBranchId] : activeBranchIds;
   const dateWhere = { gte: startOfWibDay(from), lte: endOfWibDay(to) };
 
   const shiftOptionsRaw = await prisma.shift.findMany({
     where: {
-      ...(lockedBranchId ? { branchId: lockedBranchId } : {}),
+      branchId: { in: scopeBranchIds },
       OR: [{ openedAt: dateWhere }, { closedAt: dateWhere }],
     },
     include: { branch: true, cashier: true },
@@ -58,7 +65,7 @@ export default async function ReportsPage({
       where: {
         status: { not: "VOIDED" },
         createdAt: dateWhere,
-        ...(lockedBranchId ? { branchId: lockedBranchId } : {}),
+        branchId: { in: scopeBranchIds },
         ...(effectiveShiftId ? { shiftId: effectiveShiftId } : {}),
       },
       include: { items: true },
@@ -66,7 +73,7 @@ export default async function ReportsPage({
     prisma.stockUsage.findMany({
       where: {
         createdAt: dateWhere,
-        ...(lockedBranchId ? { branchId: lockedBranchId } : {}),
+        branchId: { in: scopeBranchIds },
         ...(effectiveShiftId ? { shiftId: effectiveShiftId } : {}),
       },
       orderBy: { createdAt: "desc" },
@@ -77,12 +84,14 @@ export default async function ReportsPage({
         : {
             status: "CLOSED",
             closedAt: dateWhere,
-            ...(lockedBranchId ? { branchId: lockedBranchId } : {}),
+            branchId: { in: scopeBranchIds },
           },
       include: { branch: true, cashier: true, opnames: true },
       orderBy: { closedAt: "desc" },
     }),
-    isAdmin ? prisma.branch.findMany({ orderBy: { name: "asc" } }) : Promise.resolve([]),
+    isAdmin
+      ? prisma.branch.findMany({ where: { isActive: true }, orderBy: { name: "asc" } })
+      : Promise.resolve([]),
     !isAdmin && shift
       ? prisma.branch.findUnique({ where: { id: shift.branchId } })
       : Promise.resolve(null),

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { requireAdmin } from "@/lib/access";
 import { prisma } from "@/lib/prisma";
+import { getActiveBranchIds } from "@/lib/branches";
 import { endOfWibDay, formatDateTime, formatTime, startOfWibDay, todayWibKey } from "@/lib/format";
 import { formatRupiah } from "@/lib/safe-number";
 import { Badge, Card } from "@/components/ui/card";
@@ -18,22 +19,33 @@ export default async function DashboardPage() {
   const admin = await requireAdmin();
   const today = todayWibKey();
   const dateWhere = { gte: startOfWibDay(today), lte: endOfWibDay(today) };
+  const activeBranchIds = await getActiveBranchIds();
 
   const [todayTx, activeShifts, pendingCount, customers, branches, recentTx] =
     await Promise.all([
       prisma.transaction.findMany({
-        where: { createdAt: dateWhere, status: { not: "VOIDED" } },
+        where: {
+          createdAt: dateWhere,
+          status: { not: "VOIDED" },
+          branchId: { in: activeBranchIds },
+        },
         select: { total: true, branchId: true },
       }),
       prisma.shift.findMany({
-        where: { status: "ACTIVE" },
+        where: { status: "ACTIVE", branchId: { in: activeBranchIds } },
         include: { branch: true, cashier: true },
         orderBy: { openedAt: "asc" },
       }),
-      prisma.transaction.count({ where: { status: { in: ["EDIT_PENDING", "VOID_PENDING"] } } }),
+      prisma.transaction.count({
+        where: {
+          status: { in: ["EDIT_PENDING", "VOID_PENDING"] },
+          branchId: { in: activeBranchIds },
+        },
+      }),
       prisma.customer.count(),
       prisma.branch.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
       prisma.transaction.findMany({
+        where: { branchId: { in: activeBranchIds } },
         include: { branch: true, cashier: true },
         orderBy: { createdAt: "desc" },
         take: 5,

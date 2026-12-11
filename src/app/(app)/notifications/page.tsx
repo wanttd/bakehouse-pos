@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Bell, Inbox } from "lucide-react";
 import { requireAdmin } from "@/lib/access";
 import { prisma } from "@/lib/prisma";
+import { getActiveBranchIds } from "@/lib/branches";
 import { getReceiptConfig, getStoreProfile } from "@/lib/settings";
 import { Badge, Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
@@ -29,6 +30,7 @@ export default async function NotificationsPage({
   await requireAdmin();
   const params = await searchParams;
   const kategori = typeof params.kategori === "string" ? params.kategori : "all";
+  const activeBranchIds = await getActiveBranchIds();
 
   const [
     pendingTransactions,
@@ -42,23 +44,35 @@ export default async function NotificationsPage({
     pendingOpnameShifts,
   ] = await Promise.all([
     prisma.transaction.findMany({
-      where: { status: { in: ["EDIT_PENDING", "VOID_PENDING"] } },
+      where: {
+        status: { in: ["EDIT_PENDING", "VOID_PENDING"] },
+        branchId: { in: activeBranchIds },
+      },
       include: { items: true, branch: true, cashier: true, shift: true },
       orderBy: { requestedAt: "desc" },
     }),
-    prisma.stockCorrectionRequest.findMany({ orderBy: { createdAt: "desc" }, take: 150 }),
+    prisma.stockCorrectionRequest.findMany({
+      where: { branchId: { in: activeBranchIds } },
+      orderBy: { createdAt: "desc" },
+      take: 150,
+    }),
     prisma.stockTransferItem.findMany({
+      where: { transfer: { branchId: { in: activeBranchIds } } },
       include: { transfer: true },
       orderBy: { transfer: { createdAt: "desc" } },
       take: 80,
     }),
-    prisma.stockUsage.findMany({ orderBy: { createdAt: "desc" }, take: 80 }),
-    prisma.branch.findMany(),
+    prisma.stockUsage.findMany({
+      where: { branchId: { in: activeBranchIds } },
+      orderBy: { createdAt: "desc" },
+      take: 80,
+    }),
+    prisma.branch.findMany({ where: { isActive: true } }),
     prisma.user.findMany({ select: { id: true, name: true } }),
     getReceiptConfig(),
     getStoreProfile(),
     prisma.shift.findMany({
-      where: { opnameStatus: "PENDING" },
+      where: { opnameStatus: "PENDING", branchId: { in: activeBranchIds } },
       include: { branch: true, cashier: true, opnames: true },
       orderBy: { closedAt: "desc" },
     }),
