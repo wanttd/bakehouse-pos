@@ -20,6 +20,7 @@ const BRANCHES = [
 ];
 
 const now = Date.now();
+const isoNow = new Date(now).toISOString().replace("Z", "+00:00");
 
 function sql(value) {
   if (value === null || value === undefined) return "NULL";
@@ -33,26 +34,26 @@ lines.push("");
 
 for (const [id, name, code, address, phone] of BRANCHES) {
   lines.push(
-    `INSERT OR IGNORE INTO "Branch" ("id","name","code","address","phone","isActive","createdAt") VALUES (${sql(id)},${sql(name)},${sql(code)},${sql(address)},${sql(phone)},1,${now});`
+    `INSERT OR IGNORE INTO "Branch" ("id","name","code","address","phone","isActive","createdAt") VALUES (${sql(id)},${sql(name)},${sql(code)},${sql(address)},${sql(phone)},1,${isoNow});`
   );
 }
 
 lines.push(
-  `INSERT OR IGNORE INTO "User" ("id","name","username","passwordHash","role","branchId","isActive","isProtected","createdAt","updatedAt") VALUES (${sql("usr_teddy_default")},${sql("Teddy")},${sql("Teddy")},${sql(bcrypt.hashSync("1234", 10))},${sql("SUPER_ADMIN")},NULL,1,1,${now},${now});`
+  `INSERT OR IGNORE INTO "User" ("id","name","username","passwordHash","role","branchId","isActive","isProtected","createdAt","updatedAt") VALUES (${sql("usr_teddy_default")},${sql("Teddy")},${sql("Teddy")},${sql(bcrypt.hashSync("1234", 10))},${sql("SUPER_ADMIN")},NULL,1,1,${isoNow},${isoNow});`
 );
 
 for (const [id, name, category, price] of PRODUCTS) {
   lines.push(
-    `INSERT OR IGNORE INTO "Product" ("id","name","category","price","isActive","createdAt") VALUES (${sql(id)},${sql(name)},${sql(category)},${price},1,${now});`
+    `INSERT OR IGNORE INTO "Product" ("id","name","category","price","isActive","createdAt") VALUES (${sql(id)},${sql(name)},${sql(category)},${price},1,${isoNow});`
   );
 }
 
 lines.push(
-  `INSERT OR IGNORE INTO "ReceiptConfig" ("id","paperWidth","dividerStyle","fontSize","showLogo","logoUrl","headerTitle","headerSubtitle","showBranchAddress","showBranchPhone","showInvoiceNo","showCashier","showCustomerWa","showPaymentMethod","showItemCount","footerMessage","socialMedia","showQr","qrUrl","updatedAt") VALUES (${sql("global")},58,${sql("DASH")},${sql("NORMAL")},0,NULL,${sql("MALANG STRUDEL BAKEHOUSE")},${sql("Oleh-Oleh Khas Malang")},1,1,1,1,1,1,1,${sql("Terima Kasih Atas Kunjungan Anda\nOleh-Oleh Khas Malang")},${sql("IG: @malangstrudel")},0,NULL,${now});`
+  `INSERT OR IGNORE INTO "ReceiptConfig" ("id","paperWidth","dividerStyle","fontSize","showLogo","logoUrl","headerTitle","headerSubtitle","showBranchAddress","showBranchPhone","showInvoiceNo","showCashier","showCustomerWa","showPaymentMethod","showItemCount","footerMessage","socialMedia","showQr","qrUrl","updatedAt") VALUES (${sql("global")},58,${sql("DASH")},${sql("NORMAL")},0,NULL,${sql("MALANG STRUDEL BAKEHOUSE")},${sql("Oleh-Oleh Khas Malang")},1,1,1,1,1,1,1,${sql("Terima Kasih Atas Kunjungan Anda\nOleh-Oleh Khas Malang")},${sql("IG: @malangstrudel")},0,NULL,${isoNow});`
 );
 
 lines.push(
-  `INSERT OR IGNORE INTO "StoreProfile" ("id","brandName","tagline","address","phone","socialMedia","logoDataUrl","updatedAt") VALUES (${sql("global")},${sql("Malang Strudel Bakehouse")},${sql("Oleh-Oleh Khas Malang")},${sql("Malang, Jawa Timur")},${sql("0341-000000")},${sql("IG: @malangstrudel")},NULL,${now});`
+  `INSERT OR IGNORE INTO "StoreProfile" ("id","brandName","tagline","address","phone","socialMedia","logoDataUrl","updatedAt") VALUES (${sql("global")},${sql("Malang Strudel Bakehouse")},${sql("Oleh-Oleh Khas Malang")},${sql("Malang, Jawa Timur")},${sql("0341-000000")},${sql("IG: @malangstrudel")},NULL,${isoNow});`
 );
 
 lines.push("");
