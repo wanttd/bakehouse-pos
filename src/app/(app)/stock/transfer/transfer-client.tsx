@@ -165,18 +165,20 @@ export function TransferClient({
       <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <Label htmlFor="next-invoice">No. Invoice Otomatis</Label>
-            <div className="relative">
-              <Input
-                id="next-invoice"
-                value={nextInvoiceNo}
-                readOnly
-                className="pr-24 font-mono text-xs text-stone-600"
-              />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <Label htmlFor="next-invoice" className="mb-0">
+                No. Invoice Otomatis
+              </Label>
+              <span className="shrink-0 rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700">
                 OTOMATIS
               </span>
             </div>
+            <Input
+              id="next-invoice"
+              value={nextInvoiceNo}
+              readOnly
+              className="font-mono text-xs text-stone-600"
+            />
           </div>
           <div className="flex items-end">
             <div className="w-full rounded-xl bg-stone-50 px-3 py-2 text-sm">

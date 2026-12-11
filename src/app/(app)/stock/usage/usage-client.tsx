@@ -94,69 +94,74 @@ export function UsageClient({
   return (
     <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
       <div>
-        <Label htmlFor="usage-invoice">No. Invoice Otomatis</Label>
-        <div className="relative">
-          <Input
-            id="usage-invoice"
-            value={nextInvoiceNo}
-            readOnly
-            className="pr-24 font-mono text-xs text-stone-600"
-          />
-          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <Label htmlFor="usage-invoice" className="mb-0">
+            No. Invoice Otomatis
+          </Label>
+          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">
             OTOMATIS
           </span>
         </div>
+        <Input
+          id="usage-invoice"
+          value={nextInvoiceNo}
+          readOnly
+          className="font-mono text-xs text-stone-600"
+        />
       </div>
 
       <div>
         <Label htmlFor="usage-product">Tambah Produk</Label>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <select
-            id="usage-product"
-            value={productId}
-            onChange={(e) => {
-              setProductId(e.target.value);
-              setQty(1);
-            }}
-            className="h-11 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 text-sm"
-          >
-            <option value="">Pilih produk (stok &gt; 0)...</option>
-            {available.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} - stok {p.stock}
-              </option>
-            ))}
-          </select>
-          <div className="flex items-center gap-1.5">
+        <select
+          id="usage-product"
+          value={productId}
+          onChange={(e) => {
+            setProductId(e.target.value);
+            setQty(1);
+          }}
+          className="h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm"
+        >
+          <option value="">Pilih produk (stok &gt; 0)...</option>
+          {available.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name} - stok {p.stock}
+            </option>
+          ))}
+        </select>
+
+        <div className="mt-2 flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50"
               aria-label="Kurangi"
             >
               <Minus className="h-4 w-4" />
             </button>
-            <Input
-              inputMode="numeric"
-              value={qty}
-              onChange={(e) => {
-                const next = Number(e.target.value.replace(/\D/g, "")) || 1;
-                setQty(remaining > 0 ? Math.min(remaining, next) : next);
-              }}
-              className="w-16 text-center"
-            />
+            <div className="w-14 shrink-0">
+              <Input
+                inputMode="numeric"
+                value={qty}
+                onChange={(e) => {
+                  const next = Number(e.target.value.replace(/\D/g, "")) || 1;
+                  setQty(remaining > 0 ? Math.min(remaining, next) : next);
+                }}
+                className="h-11 px-1 text-center"
+              />
+            </div>
             <button
               type="button"
               onClick={() => setQty((q) => Math.min(Math.max(1, remaining), q + 1))}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50"
               aria-label="Tambah"
             >
               <Plus className="h-4 w-4" />
             </button>
-            <Button type="button" onClick={addLine} className="shrink-0">
-              Tambah Item
-            </Button>
           </div>
+          <Button type="button" onClick={addLine} className="h-11 min-w-0 flex-1">
+            Tambah Item
+          </Button>
         </div>
         {selected ? (
           <p className="mt-1 text-xs text-stone-500">
@@ -200,7 +205,7 @@ export function UsageClient({
               type="button"
               onClick={() => setCategory(cat)}
               className={cn(
-                "inline-flex h-10 items-center rounded-full border px-3 text-xs font-medium",
+                "inline-flex h-9 items-center rounded-full border px-2.5 text-[11px] font-medium",
                 category === cat
                   ? "border-brand-600 bg-brand-600 text-white"
                   : "border-stone-200 bg-white text-stone-600"
