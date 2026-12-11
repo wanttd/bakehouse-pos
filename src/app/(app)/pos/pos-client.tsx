@@ -55,7 +55,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
   const [useManual, setUseManual] = useState(false);
   const [manualType, setManualType] = useState<"PERCENT" | "NOMINAL">("PERCENT");
   const [manualValue, setManualValue] = useState("");
-  const [cartVisible, setCartVisible] = useState(true);
+  const [cartVisible, setCartVisible] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   const [method, setMethod] = useState<"CASH" | "QRIS">("CASH");
   const [paid, setPaid] = useState("");
@@ -203,15 +203,17 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
             <button
               type="button"
               onClick={clearCart}
+              aria-label="Kosongkan keranjang"
               className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-rose-600 hover:bg-rose-50"
             >
               <Trash2 className="h-4 w-4 shrink-0" />
-              Kosongkan
+              <span className="hidden sm:inline">Kosongkan</span>
             </button>
           ) : null}
           <button
             type="button"
             onClick={() => setCartVisible((visible) => !visible)}
+            aria-label={cartVisible ? "Sembunyikan keranjang" : "Tampilkan keranjang"}
             className="inline-flex h-9 items-center gap-1 rounded-lg border border-stone-200 px-2 text-xs font-medium text-stone-600 hover:bg-stone-50"
           >
             {cartVisible ? (
@@ -219,7 +221,9 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
             ) : (
               <ChevronDown className="h-4 w-4 shrink-0" />
             )}
-            {cartVisible ? "Sembunyikan" : "Tampilkan"}
+            <span className="hidden sm:inline">
+              {cartVisible ? "Sembunyikan" : "Tampilkan"}
+            </span>
           </button>
         </div>
       </div>

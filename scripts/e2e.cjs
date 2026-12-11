@@ -171,6 +171,7 @@ async function login(page, username, password) {
     (await kasir.getByText("2 di keranjang").count()) > 0,
     "Stok kartu produk tersinkron real-time dengan keranjang"
   );
+  await kasir.getByRole("button", { name: /Tampilkan/ }).click();
   await kasir.getByRole("button", { name: /Bayar Sekarang/ }).click();
   await kasir.getByRole("button", { name: "Uang Pas" }).click();
   await kasir.getByRole("button", { name: /Konfirmasi Pembayaran/ }).click();
