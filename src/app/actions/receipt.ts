@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { prisma, withTransaction } from "@/lib/prisma";
 import { requireUser } from "@/lib/access";
 import { isValidWhatsapp, normalizeWhatsapp } from "@/lib/whatsapp";
 import { safeInt } from "@/lib/safe-number";
@@ -29,7 +29,7 @@ export async function logReceiptSendAction(
   const total = safeInt(input.total);
   const now = new Date();
 
-  await prisma.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const existingLog = input.transactionId
       ? await tx.receiptLog.findFirst({ where: { transactionId: input.transactionId } })
       : null;

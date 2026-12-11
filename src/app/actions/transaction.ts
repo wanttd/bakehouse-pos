@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTransaction } from "@/lib/prisma";
 import { requireUser } from "@/lib/access";
 import { ROLE, SHIFT_STATUS } from "@/lib/constants";
 import { safeInt } from "@/lib/safe-number";
@@ -129,7 +129,7 @@ export async function decideTransactionAction(input: {
   const note = (input.note || "").trim() || null;
 
   try {
-    await prisma.$transaction(async (txn) => {
+    await withTransaction(async (txn) => {
       const tx = await txn.transaction.findUnique({
         where: { id: input.transactionId },
         include: { items: true },

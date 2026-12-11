@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTransaction } from "@/lib/prisma";
 import { requireUser } from "@/lib/access";
 import { safeInt } from "@/lib/safe-number";
 import { getShiftSummary } from "@/lib/shift-summary";
@@ -50,7 +50,7 @@ export async function openShiftAction(
 
   const products = await prisma.product.findMany({ select: { id: true } });
 
-  await prisma.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const shiftCode = await nextShiftCode(tx, branch.code);
     await tx.shift.create({
       data: { shiftCode, branchId, cashierId: user.id, openingCash },
@@ -126,7 +126,7 @@ export async function closeShiftAction(
     }
   }
 
-  await prisma.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const hasOpnameVariance = opnameInputs.some((row) => row.variance !== 0);
     await tx.shift.update({
       where: { id: shiftId },

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTransaction } from "@/lib/prisma";
 import { requireUser } from "@/lib/access";
 import { safeInt } from "@/lib/safe-number";
 import { nextStockInvoiceNo } from "@/lib/invoice";
@@ -33,7 +33,7 @@ export async function saveTransferAction(
     return { error: "Kuantitas tidak boleh negatif." };
   }
 
-  await prisma.$transaction(async (tx) => {
+  await withTransaction(async (tx) => {
     const active = await tx.shift.findFirst({
       where: { id: shift.id, status: SHIFT_STATUS.ACTIVE },
     });
@@ -136,7 +136,7 @@ export async function saveUsageAction(
 
   let invoiceNo = "";
   try {
-    await prisma.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       const branch = await tx.branch.findUnique({ where: { id: shift.branchId } });
       invoiceNo = await nextStockInvoiceNo(tx, "OUT", branch?.code ?? "CABANG");
 

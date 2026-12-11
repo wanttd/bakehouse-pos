@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTransaction } from "@/lib/prisma";
 import { requireAdmin, requireUser } from "@/lib/access";
 import { ROLE, SHIFT_STATUS } from "@/lib/constants";
 import { safeInt } from "@/lib/safe-number";
@@ -213,7 +213,7 @@ export async function decideStockCorrectionAction(input: {
   }
 
   try {
-    await prisma.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       if (request.kind === "TRANSFER") {
         await applyTransferItemChange(
           tx,
@@ -284,7 +284,7 @@ export async function adminChangeStockHistoryAction(input: {
   }
 
   try {
-    await prisma.$transaction(async (tx) => {
+    await withTransaction(async (tx) => {
       if (input.kind === "TRANSFER") {
         await applyTransferItemChange(tx, input.targetId, newQty);
       } else {

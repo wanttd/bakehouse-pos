@@ -1,13 +1,13 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-function isCloudflareWorkers(): boolean {
+export function isCloudflareWorkersRuntime(): boolean {
   return typeof (globalThis as { WebSocketPair?: unknown }).WebSocketPair !== "undefined";
 }
 
 async function createPrismaClient(): Promise<PrismaClient> {
-  if (isCloudflareWorkers()) {
+  if (isCloudflareWorkersRuntime()) {
     try {
       const { getCloudflareContext } = await import("@opennextjs/cloudflare");
       const context = getCloudflareContext();
@@ -27,3 +27,17 @@ async function createPrismaClient(): Promise<PrismaClient> {
 export const prisma = globalForPrisma.prisma ?? (await createPrismaClient());
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+
+/**
+ * D1 tidak mendukung interactive transaction. Di Cloudflare operasi dijalankan
+ * berurutan (validasi stok tetap dilakukan per langkah, sehingga stok tidak
+ * pernah minus); di lokal tetap memakai transaksi atomik Prisma.
+ */
+export async function withTransaction<T>(
+  fn: (db: Prisma.TransactionClient) => Promise<T>
+): Promise<T> {
+  if (isCloudflareWorkersRuntime()) {
+    return fn(prisma as unknown as Prisma.TransactionClient);
+  }
+  return prisma.$transaction(fn);
+}

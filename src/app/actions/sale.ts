@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTransaction } from "@/lib/prisma";
 import { requireUser } from "@/lib/access";
 import { safeInt } from "@/lib/safe-number";
 import { wibDateKey } from "@/lib/format";
@@ -115,7 +115,7 @@ export async function createSaleAction(input: SaleInput): Promise<SaleResult> {
   const qrisRef = String(input.qrisRef || "").trim() || null;
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await withTransaction(async (tx) => {
       const dateKey = wibDateKey(new Date()).replace(/-/g, "");
       const startOfDay = new Date(`${wibDateKey(new Date())}T00:00:00+07:00`);
       const endOfDay = new Date(`${wibDateKey(new Date())}T23:59:59.999+07:00`);
