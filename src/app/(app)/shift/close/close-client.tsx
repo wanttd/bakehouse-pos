@@ -175,12 +175,13 @@ export function CloseShiftClient({ summary }: { summary: ShiftSummary }) {
       </Card>
 
       <Card className="space-y-3 p-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-semibold text-stone-900">Konfirmasi Sisa Stok (Stok Opname)</p>
           <Button
             type="button"
             size="sm"
             variant="outline"
+            className="w-full shrink-0 whitespace-nowrap sm:w-auto"
             onClick={() =>
               setPhysical(
                 Object.fromEntries(
@@ -189,8 +190,8 @@ export function CloseShiftClient({ summary }: { summary: ShiftSummary }) {
               )
             }
           >
-            <RefreshCw className="h-4 w-4" />
-            Samakan dengan Sistem
+            <RefreshCw className="h-4 w-4 shrink-0" />
+            Samakan dengan Stok Sistem
           </Button>
         </div>
 
