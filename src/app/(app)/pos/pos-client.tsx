@@ -217,7 +217,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
           lines.map((line) => (
             <div key={line.id} className="flex items-start gap-2 rounded-xl border border-stone-100 p-2">
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-sm font-medium leading-snug text-stone-900">
+                <p className="break-words text-sm font-medium leading-snug text-stone-900">
                   {line.name}
                 </p>
                 <p className="text-xs text-stone-500">{formatRupiah(line.price)}</p>
@@ -406,21 +406,21 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
                       : "hover:border-brand-300 active:scale-[0.99]"
                   )}
                 >
-                  <div className="flex items-start justify-between gap-1">
-                    <span className="truncate text-[10px] uppercase tracking-wide text-stone-400">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="min-w-0 truncate text-[9px] uppercase tracking-wide text-stone-400">
                       {product.category}
                     </span>
                     <Badge
                       className={
                         soldOut
-                          ? "border-rose-200 bg-rose-50 text-rose-700"
-                          : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          ? "shrink-0 border-rose-200 bg-rose-50 px-1.5 text-[9px] text-rose-700"
+                          : "shrink-0 border-emerald-200 bg-emerald-50 px-1.5 text-[9px] text-emerald-700"
                       }
                     >
                       {soldOut ? "Stok habis" : `Stok: ${remaining}`}
                     </Badge>
                   </div>
-                  <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-stone-900">
+                  <p className="mt-1 break-words text-[13px] font-semibold leading-snug text-stone-900 sm:text-sm">
                     {product.name}
                   </p>
                   {inCart > 0 ? (
