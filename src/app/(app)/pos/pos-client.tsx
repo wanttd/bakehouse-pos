@@ -182,6 +182,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
       setReceiptOpen(true);
       setPayOpen(false);
       clearCart();
+      setCartVisible(false);
       setPaid("");
       setQrisRef("");
       router.refresh();
