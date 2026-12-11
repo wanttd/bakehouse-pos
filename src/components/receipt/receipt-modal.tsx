@@ -14,6 +14,11 @@ import { isValidWhatsapp, normalizeWhatsapp, displayWhatsapp } from "@/lib/whats
 import { logReceiptSendAction } from "@/app/actions/receipt";
 import { formatRupiah } from "@/lib/safe-number";
 
+type ShareNavigator = Navigator & {
+  canShare?: (data?: ShareData) => boolean;
+  share?: (data: ShareData) => Promise<void>;
+};
+
 export function ReceiptModal({
   open,
   onClose,
@@ -37,14 +42,32 @@ export function ReceiptModal({
   const [error, setError] = useState("");
   const [status, setStatus] = useState<"idle" | "working" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [jpegBlob, setJpegBlob] = useState<Blob | null>(null);
 
   useEffect(() => {
-    if (open) {
-      setWa(data.customerWhatsapp ?? "");
-      setError("");
-      setStatus("idle");
-      setMessage("");
-    }
+    if (!open) return;
+    setWa(data.customerWhatsapp ?? "");
+    setError("");
+    setStatus("idle");
+    setMessage("");
+    setJpegBlob(null);
+
+    // Siapkan gambar lebih awal agar Share Sheet bisa dibuka tanpa await
+    // (menjaga user-activation di Android/iOS).
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      if (!receiptRef.current) return;
+      try {
+        const blob = await nodeToJpegBlob(receiptRef.current, 0.95);
+        if (!cancelled) setJpegBlob(blob);
+      } catch {
+        // fallback: dibuat saat tombol diklik
+      }
+    }, 500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, data.invoiceNo]);
 
@@ -61,43 +84,69 @@ export function ReceiptModal({
     setMessage("");
 
     const normalized = normalizeWhatsapp(wa);
+    const filename = `Struk-${data.invoiceNo}.jpeg`;
     const waMessage = `Struk ${data.invoiceNo} - ${config.headerTitle}\nTotal: ${formatRupiah(
       data.total
     )}\nTerima kasih telah berbelanja.`;
 
-    // Buka ruang chat WhatsApp lebih dulu (masih dalam gesture klik) agar tidak diblokir popup blocker.
-    window.open(
-      `https://wa.me/${normalized}?text=${encodeURIComponent(waMessage)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-
-    try {
-      const blob = await nodeToJpegBlob(node, 0.95);
-      downloadBlob(blob, `Struk-${data.invoiceNo}.jpeg`);
-
-      const res = await logReceiptSendAction({
-        transactionId,
-        branchId,
-        whatsapp: wa,
-        total: data.total,
-        productName: data.items[0]?.productName,
-      });
-
-      if (res.ok) {
-        setStatus("sent");
-        setMessage(
-          `Struk .jpeg diunduh & ruang chat WhatsApp dibuka untuk ${displayWhatsapp(wa)}. Lampirkan file struk di chat.`
-        );
-        router.refresh();
-        onSent?.();
-      } else {
+    let blob = jpegBlob;
+    if (!blob) {
+      try {
+        blob = await nodeToJpegBlob(node, 0.95);
+      } catch {
         setStatus("error");
-        setMessage(res.error ?? "Gagal mencatat pengiriman struk.");
+        setMessage("Gagal membuat gambar struk. Coba lagi.");
+        return;
       }
-    } catch {
+    }
+
+    const file = new File([blob], filename, { type: "image/jpeg" });
+    const nav = navigator as ShareNavigator;
+    let shared = false;
+    let note = "";
+
+    if (nav.canShare?.({ files: [file] }) && nav.share) {
+      try {
+        await nav.share({ files: [file], text: waMessage, title: `Struk ${data.invoiceNo}` });
+        shared = true;
+        note =
+          "Struk .jpeg dibagikan lewat Share Sheet. Pilih WhatsApp & chat tujuan - file otomatis terlampir.";
+      } catch (shareError) {
+        if ((shareError as Error)?.name === "AbortError") {
+          setStatus("idle");
+          setMessage("Berbagi dibatalkan. Struk tidak dikirim.");
+          return;
+        }
+      }
+    }
+
+    if (!shared) {
+      downloadBlob(blob, filename);
+      window.open(
+        `https://wa.me/${normalized}?text=${encodeURIComponent(waMessage)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+      note =
+        "File .jpeg diunduh & chat WhatsApp dibuka. WhatsApp tidak mengizinkan lampiran otomatis lewat tautan, jadi lampirkan file struk secara manual di chat.";
+    }
+
+    const res = await logReceiptSendAction({
+      transactionId,
+      branchId,
+      whatsapp: wa,
+      total: data.total,
+      productName: data.items[0]?.productName,
+    });
+
+    if (res.ok) {
+      setStatus("sent");
+      setMessage(`${note} Tercatat untuk ${displayWhatsapp(wa)}.`);
+      router.refresh();
+      onSent?.();
+    } else {
       setStatus("error");
-      setMessage("Gagal membuat gambar struk. Coba lagi.");
+      setMessage(res.error ?? "Gagal mencatat pengiriman struk.");
     }
   }
 
@@ -138,7 +187,9 @@ export function ReceiptModal({
               />
             </div>
             <p className="mt-1 text-xs text-stone-500">
-              Tersimpan otomatis ke database Customer milik Teddy.
+              Tersimpan otomatis ke database Customer milik Teddy. Di Android/iOS file{" "}
+              <b>.jpeg</b> dibagikan via Share Sheet (pilih WhatsApp &amp; chat tujuan, file
+              terlampir otomatis). Di desktop file diunduh dan chat WhatsApp dibuka.
             </p>
             {error ? <Alert tone="error" className="mt-2">{error}</Alert> : null}
             {message ? (
