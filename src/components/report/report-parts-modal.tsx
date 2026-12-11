@@ -110,30 +110,36 @@ export function ReportPartsModal({
     return result;
   }
 
-  function caption(part: PartNumber): string {
-    const lines = [
-      `${summary.branch.name} - Laporan ${
-        mode === "CONSOLIDATED" ? "Rekap" : mode === "INTERIM" ? "Ringkasan Shift" : "Tutup Shift"
-      } (Bagian ${part}/3)`,
-      `Kasir: ${summary.cashier.name}`,
-      `Net: ${formatRupiah(summary.totals.net)}`,
-      `Cash: ${formatRupiah(summary.totals.cashSales)} | QRIS: ${formatRupiah(summary.totals.qrisSales)}`,
-      `Selisih Kas: ${formatSignedRupiah(summary.totals.variance)}`,
-    ];
-    if (part === 2) lines.push(`Transaksi: ${summary.totals.txCount} | Item: ${summary.totals.itemCount}`);
-    if (part === 3) {
-      const variance = summary.opnameRows.reduce((a, r) => a + safeInt(r.variance), 0);
-      lines.push(`Selisih Stok: ${variance > 0 ? "+" : ""}${variance} unit`);
+  function buildCaption(): string {
+    const byCategory = new Map<string, number>();
+    for (const row of summary.productRows) {
+      const qty = safeInt(row.soldQty);
+      if (qty <= 0) continue;
+      const key = row.category && row.category !== "-" ? row.category : "Lainnya";
+      byCategory.set(key, (byCategory.get(key) ?? 0) + qty);
     }
-    if (part === 4) {
-      lines.push(
-        ...summary.salesByPayment.map(
-          (g) =>
-            `${g.method}: ${g.txCount} transaksi, net ${formatRupiah(g.subtotalNet)}`
-        )
-      );
-    }
-    return lines.join("\n");
+    const categoryText =
+      byCategory.size === 0
+        ? "0"
+        : [...byCategory.entries()].map(([category, qty]) => `${category}: ${qty}`).join(" | ");
+
+    const opnameVariance = summary.opnameRows.reduce((acc, row) => acc + safeInt(row.variance), 0);
+    const opnameText =
+      mode === "INTERIM"
+        ? "- (shift berjalan)"
+        : `${opnameVariance > 0 ? "+" : ""}${opnameVariance} unit`;
+
+    return [
+      `${summary.branch.name} - ${summary.cashier.name}`,
+      `Omset net : ${formatRupiah(summary.totals.net)}`,
+      `cash : ${formatRupiah(summary.totals.cashSales)} | QRIS : ${formatRupiah(summary.totals.qrisSales)}`,
+      `total qty terjual per kategori : ${categoryText}`,
+      `selisih kas : ${formatSignedRupiah(summary.totals.variance)}`,
+      `total transfer masuk : ${safeInt(summary.totals.transferQty)} pcs`,
+      `total pemakaian : ${safeInt(summary.totals.usageQty)} pcs`,
+      `selisih stok opname : ${opnameText}`,
+      `total pembagian voucher : ${safeInt(summary.shift.vouchersDistributed)} lembar`,
+    ].join("\n");
   }
 
   async function sharePart(part: PartNumber) {
@@ -142,7 +148,7 @@ export function ReportPartsModal({
     const result = await shareOrDownloadReport(
       blob,
       `${filenamePrefix}-${PARTS[part - 1].file}`,
-      caption(part)
+      buildCaption()
     );
     setTone("success");
     setMessage(
@@ -164,7 +170,7 @@ export function ReportPartsModal({
     const nav = navigator as ShareNavigator;
     if (nav.canShare?.({ files }) && nav.share) {
       try {
-        await nav.share({ files, text: caption(1) + "\n(3 bagian laporan)", title: "Laporan Shift" });
+        await nav.share({ files, text: buildCaption(), title: "Laporan Shift" });
         setTone("success");
         setMessage("Ketiga bagian dibagikan lewat Share Sheet.");
         return;
@@ -175,7 +181,7 @@ export function ReportPartsModal({
 
     for (const file of files) downloadBlob(file, file.name);
     try {
-      await navigator.clipboard.writeText(caption(1) + "\n(3 bagian laporan)");
+      await navigator.clipboard.writeText(buildCaption());
     } catch {
       // clipboard tidak tersedia
     }
