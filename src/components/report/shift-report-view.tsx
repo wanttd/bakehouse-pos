@@ -62,6 +62,33 @@ function MoneyRow({
   );
 }
 
+function TotalCell({
+  label,
+  value,
+  tone = "default",
+  className,
+}: {
+  label: string;
+  value: React.ReactNode;
+  tone?: "default" | "green" | "rose" | "amber";
+  className?: string;
+}) {
+  const toneClass =
+    tone === "green"
+      ? "text-emerald-700"
+      : tone === "rose"
+        ? "text-rose-700"
+        : tone === "amber"
+          ? "text-amber-700"
+          : "text-stone-900";
+  return (
+    <div className={className}>
+      <p className="text-[9px] uppercase leading-tight text-stone-500">{label}</p>
+      <p className={`text-[12px] font-bold tabular-nums ${toneClass}`}>{value}</p>
+    </div>
+  );
+}
+
 function HourlyChart({ summary }: { summary: ShiftSummary }) {
   const hours = summary.hourly;
   const chartHours = [
@@ -110,6 +137,9 @@ export function ShiftReportView({ summary, mode, printedAt, brand, part = "ALL" 
   const totalSystem = opnameRows.reduce((a, r) => a + safeInt(r.systemStock), 0);
   const totalPhysical = opnameRows.reduce((a, r) => a + safeInt(r.physicalStock), 0);
   const totalVariance = opnameRows.reduce((a, r) => a + safeInt(r.variance), 0);
+  const totalInitial = opnameRows.reduce((a, r) => a + safeInt(r.initialStock), 0);
+  const totalUsage = opnameRows.reduce((a, r) => a + safeInt(r.usageQty), 0);
+  const totalSold = opnameRows.reduce((a, r) => a + safeInt(r.soldQty), 0);
   const varianceItems = opnameRows.filter((r) => safeInt(r.variance) !== 0).length;
   const opnameNotes = [
     ...new Set(
@@ -391,28 +421,18 @@ export function ShiftReportView({ summary, mode, printedAt, brand, part = "ALL" 
 
           {reconciled ? (
             <div className="mt-2 grid grid-cols-4 gap-2 rounded-xl border border-stone-200 bg-stone-50 p-2.5 text-center">
-              <div>
-                <p className="text-[9px] uppercase text-stone-500">Awal + Masuk</p>
-                <p className="text-[12px] font-bold tabular-nums">0 + {totalIn}</p>
-              </div>
-              <div>
-                <p className="text-[9px] uppercase text-stone-500">Sisa Sistem</p>
-                <p className="text-[12px] font-bold tabular-nums">{totalSystem}</p>
-              </div>
-              <div>
-                <p className="text-[9px] uppercase text-stone-500">Sisa Fisik</p>
-                <p className="text-[12px] font-bold tabular-nums">{totalPhysical}</p>
-              </div>
-              <div>
-                <p className="text-[9px] uppercase text-stone-500">Total Selisih</p>
-                <p
-                  className={`text-[12px] font-bold tabular-nums ${
-                    totalVariance === 0 ? "text-emerald-700" : "text-rose-700"
-                  }`}
-                >
-                  {totalVariance > 0 ? `+${totalVariance}` : totalVariance}
-                </p>
-              </div>
+              <TotalCell label="Total Stok" value={totalInitial} />
+              <TotalCell label="Total Transfer Masuk" value={totalIn} />
+              <TotalCell label="Total Pemakaian" value={totalUsage} />
+              <TotalCell label="Total Sales" value={totalSold} />
+              <TotalCell label="Sisa Sistem" value={totalSystem} />
+              <TotalCell label="Sisa Fisik" value={totalPhysical} />
+              <TotalCell
+                label="Total Selisih"
+                value={totalVariance > 0 ? `+${totalVariance}` : totalVariance}
+                tone={totalVariance === 0 ? "green" : "rose"}
+                className="col-span-2"
+              />
               <div className="col-span-4 border-t border-stone-200 pt-1.5">
                 <span
                   className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold ${
