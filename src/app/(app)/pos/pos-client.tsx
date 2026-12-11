@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Banknote,
+  ChevronDown,
+  ChevronUp,
   Minus,
   PackageOpen,
   Plus,
@@ -53,6 +55,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
   const [useManual, setUseManual] = useState(false);
   const [manualType, setManualType] = useState<"PERCENT" | "NOMINAL">("PERCENT");
   const [manualValue, setManualValue] = useState("");
+  const [cartVisible, setCartVisible] = useState(true);
   const [payOpen, setPayOpen] = useState(false);
   const [method, setMethod] = useState<"CASH" | "QRIS">("CASH");
   const [paid, setPaid] = useState("");
@@ -188,26 +191,47 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
   const cartPanel = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-2">
-        <p className="inline-flex items-center gap-2 text-sm font-semibold text-stone-900">
+        <p className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-stone-900">
           <ShoppingBag className="h-4 w-4 shrink-0" />
-          Keranjang
+          <span className="truncate">Keranjang</span>
           {totalQty > 0 ? (
-            <Badge className="border-brand-200 bg-brand-50 text-brand-700">{totalQty} item</Badge>
+            <Badge className="shrink-0 border-brand-200 bg-brand-50 text-brand-700">{totalQty} item</Badge>
           ) : null}
         </p>
-        {lines.length > 0 ? (
+        <div className="flex shrink-0 items-center gap-1">
+          {lines.length > 0 && cartVisible ? (
+            <button
+              type="button"
+              onClick={clearCart}
+              className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-rose-600 hover:bg-rose-50"
+            >
+              <Trash2 className="h-4 w-4 shrink-0" />
+              Kosongkan
+            </button>
+          ) : null}
           <button
             type="button"
-            onClick={clearCart}
-            className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-medium text-rose-600 hover:bg-rose-50"
+            onClick={() => setCartVisible((visible) => !visible)}
+            className="inline-flex h-9 items-center gap-1 rounded-lg border border-stone-200 px-2 text-xs font-medium text-stone-600 hover:bg-stone-50"
           >
-            <Trash2 className="h-4 w-4 shrink-0" />
-            Kosongkan
+            {cartVisible ? (
+              <ChevronUp className="h-4 w-4 shrink-0" />
+            ) : (
+              <ChevronDown className="h-4 w-4 shrink-0" />
+            )}
+            {cartVisible ? "Sembunyikan" : "Tampilkan"}
           </button>
-        ) : null}
+        </div>
       </div>
 
-      <div className="max-h-56 min-h-0 flex-1 space-y-2 overflow-y-auto py-2">
+      {!cartVisible ? (
+        <div className="flex items-center justify-between gap-2 py-2 text-sm">
+          <span className="text-stone-500">{totalQty} item di keranjang</span>
+          <span className="font-bold text-stone-900">{formatRupiah(total)}</span>
+        </div>
+      ) : null}
+
+      <div className={cn("space-y-2 py-2", !cartVisible && "hidden")}>
         {lines.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-center text-sm text-stone-400">
             <ShoppingBag className="h-8 w-8" />
@@ -254,7 +278,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
         )}
       </div>
 
-      <div className="space-y-2 border-t border-stone-100 pt-2">
+      <div className={cn("space-y-2 border-t border-stone-100 pt-2", !cartVisible && "hidden")}>
         <select
           value={useManual ? "__manual" : discountId}
           onChange={(e) => {
