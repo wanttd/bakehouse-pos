@@ -222,7 +222,7 @@ export function StockInvoiceButton({
       >
         <div className="space-y-3">
           <div className="overflow-x-auto rounded-xl border border-stone-200 bg-stone-100 p-2">
-            <div ref={reportRef}>
+            <div ref={reportRef} className="w-fit">
               <StockInvoiceView invoice={invoice} brand={brand} />
             </div>
           </div>

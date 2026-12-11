@@ -111,7 +111,7 @@ export function ReceiptModal({
       >
         <div className="space-y-4">
           <div className="flex justify-center rounded-2xl bg-stone-100 p-3">
-            <div ref={receiptRef} className="bg-white p-2 shadow-sm">
+            <div ref={receiptRef} className="w-fit bg-white p-2 shadow-sm">
               <ReceiptView config={config} data={data} />
             </div>
           </div>

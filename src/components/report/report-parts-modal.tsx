@@ -236,7 +236,11 @@ export function ReportPartsModal({
                 <div
                   key={part.n}
                   ref={refs[part.n]}
-                  className={tab === part.n ? "block" : "pointer-events-none absolute -left-[10000px] top-0"}
+                  className={
+                    tab === part.n
+                      ? "block w-fit"
+                      : "pointer-events-none absolute -left-[10000px] top-0 w-fit"
+                  }
                   aria-hidden={tab !== part.n}
                 >
                   <ShiftReportView
