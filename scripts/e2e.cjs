@@ -246,6 +246,10 @@ async function login(page, username, password) {
     (await kasir.getByRole("button", { name: /4\. Produk & Bayar/ }).count()) > 0,
     "Tab Bagian 4 (Produk & Cara Bayar) tersedia"
   );
+  ok(
+    (await kasir.getByText("Rincian Sales per Kategori").count()) > 0,
+    "Bagian 2 memuat rincian sales per kategori"
+  );
   await kasir.locator('[role="dialog"] button[aria-label="Tutup"]').click({ timeout: 60000 });
 
   // ================= KASIR : SHIFT 2 + KOREKSI STOK =================

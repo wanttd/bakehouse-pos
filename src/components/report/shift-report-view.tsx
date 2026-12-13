@@ -156,6 +156,21 @@ export function ShiftReportView({ summary, mode, printedAt, brand, part = "ALL" 
   const transferProducts = summary.productRows.filter((r) => r.transferredIn > 0);
   const reconciled = final || consolidated;
 
+  const categoryMap = new Map<string, { qty: number; total: number }>();
+  for (const row of summary.productRows) {
+    const qty = safeInt(row.soldQty);
+    const total = safeInt(row.soldTotal);
+    if (qty <= 0 && total <= 0) continue;
+    const key = row.category && row.category !== "-" ? row.category : "Lainnya";
+    const prev = categoryMap.get(key) ?? { qty: 0, total: 0 };
+    prev.qty += qty;
+    prev.total += total;
+    categoryMap.set(key, prev);
+  }
+  const categoryRows = [...categoryMap.entries()].sort((a, b) => b[1].qty - a[1].qty);
+  const categoryQtyTotal = categoryRows.reduce((acc, [, value]) => acc + value.qty, 0);
+  const categoryNominalTotal = categoryRows.reduce((acc, [, value]) => acc + value.total, 0);
+
   return (
     <div
       className="bg-white p-5 text-stone-900"
@@ -306,6 +321,41 @@ export function ShiftReportView({ summary, mode, printedAt, brand, part = "ALL" 
                 <td className="py-1">Total Keseluruhan</td>
                 <td className="py-1 text-right tabular-nums">{totalSoldUnits} Unit</td>
                 <td className="py-1 text-right tabular-nums">{formatRupiah(totalSoldValue)}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <SectionTitle>Rincian Sales per Kategori</SectionTitle>
+          <table className="mt-1 w-full text-[10.5px]">
+            <thead>
+              <tr className="border-b border-stone-200 text-left text-stone-500">
+                <th className="py-1 font-medium">Kategori</th>
+                <th className="w-16 py-1 text-right font-medium">Qty</th>
+                <th className="w-28 py-1 text-right font-medium">Nominal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categoryRows.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="py-3 text-center text-stone-400">
+                    Tidak ada penjualan pada shift ini.
+                  </td>
+                </tr>
+              ) : (
+                categoryRows.map(([category, value]) => (
+                  <tr key={category} className="border-b border-stone-100">
+                    <td className="max-w-[380px] truncate py-1 pr-2">{category}</td>
+                    <td className="py-1 text-right tabular-nums">{value.qty}</td>
+                    <td className="py-1 text-right tabular-nums">{formatRupiah(value.total)}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+            <tfoot>
+              <tr className="border-t border-stone-300 font-bold">
+                <td className="py-1">Total</td>
+                <td className="py-1 text-right tabular-nums">{categoryQtyTotal} Unit</td>
+                <td className="py-1 text-right tabular-nums">{formatRupiah(categoryNominalTotal)}</td>
               </tr>
             </tfoot>
           </table>
