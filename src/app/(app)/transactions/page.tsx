@@ -11,7 +11,7 @@ import { formatDateTime, endOfWibDay, startOfWibDay, todayWibKey } from "@/lib/f
 import { formatRupiah } from "@/lib/safe-number";
 import { Badge, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
+import { Input, Label, Select } from "@/components/ui/input";
 import { TransactionCard, type TxListItem } from "./transaction-card";
 import { SendSummaryButton } from "./send-summary-button";
 
@@ -259,8 +259,35 @@ export default async function TransactionsPage({
               <option value="EDITED">Diubah</option>
               <option value="VOIDED">Dibatalkan / Void</option>
             </Select>
-            <Input type="date" name="from" defaultValue={from} aria-label="Dari tanggal" />
-            <Input type="date" name="to" defaultValue={to} aria-label="Sampai tanggal" />
+            <div className="min-w-0 sm:col-span-2 lg:col-span-2">
+              <Label className="text-xs text-stone-500">Periode Tanggal</Label>
+              <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
+                    Dari
+                  </span>
+                  <Input
+                    type="date"
+                    name="from"
+                    defaultValue={from}
+                    aria-label="Dari tanggal"
+                    className="min-w-0 max-w-full"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
+                    Sampai
+                  </span>
+                  <Input
+                    type="date"
+                    name="to"
+                    defaultValue={to}
+                    aria-label="Sampai tanggal"
+                    className="min-w-0 max-w-full"
+                  />
+                </div>
+              </div>
+            </div>
             <div className="flex gap-2 sm:col-span-2 lg:col-span-6">
               <Button type="submit" size="sm">
                 <Filter className="h-4 w-4" />
