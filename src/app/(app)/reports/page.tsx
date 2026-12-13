@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { BarChart3, CalendarDays, FileSpreadsheet, Filter, Lock } from "lucide-react";
+import { BarChart3, FileSpreadsheet, Filter, Lock } from "lucide-react";
 import { getActiveShift, requireUser } from "@/lib/access";
 import { prisma } from "@/lib/prisma";
 import { ROLE, USAGE_LABEL } from "@/lib/constants";
@@ -354,36 +354,30 @@ export default async function ReportsPage({
         <form className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
           <div className="sm:col-span-2 lg:col-span-2">
             <Label className="text-xs text-stone-500">Periode Tanggal Shift</Label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
                 <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
                   Dari
                 </span>
-                <div className="relative">
-                  <CalendarDays className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2 text-stone-400" />
-                  <Input
-                    type="date"
-                    name="from"
-                    defaultValue={from}
-                    aria-label="Dari tanggal"
-                    className="pl-8"
-                  />
-                </div>
+                <Input
+                  type="date"
+                  name="from"
+                  defaultValue={from}
+                  aria-label="Dari tanggal"
+                  className="min-w-0"
+                />
               </div>
               <div>
                 <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
                   Sampai
                 </span>
-                <div className="relative">
-                  <CalendarDays className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 shrink-0 -translate-y-1/2 text-stone-400" />
-                  <Input
-                    type="date"
-                    name="to"
-                    defaultValue={to}
-                    aria-label="Sampai tanggal"
-                    className="pl-8"
-                  />
-                </div>
+                <Input
+                  type="date"
+                  name="to"
+                  defaultValue={to}
+                  aria-label="Sampai tanggal"
+                  className="min-w-0"
+                />
               </div>
             </div>
           </div>
