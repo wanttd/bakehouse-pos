@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Bell,
-  Croissant,
   LayoutDashboard,
   Package,
   PackageMinus,
@@ -30,7 +29,6 @@ function navItems(role: string, hasShift: boolean): NavItem[] {
       { href: "/notifications", label: "Notifikasi", icon: Bell },
       { href: "/customers", label: "Customer", icon: Users },
       { href: "/reports", label: "Laporan", icon: BarChart3 },
-      { href: "/settings?tab=receipt", label: "Struk", icon: Croissant },
       { href: "/accounts", label: "Akun", icon: UserCog },
       { href: "/settings?tab=profile", label: "Profil", icon: UserRound },
     ];
