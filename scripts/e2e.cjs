@@ -35,7 +35,7 @@ async function login(page, username, password) {
   await admin.getByText("Dashboard Manajemen Pusat").waitFor({ timeout: 20000 });
   ok(true, "Admin login -> dashboard");
 
-  for (const path of ["/transactions", "/customers", "/accounts", "/settings", "/reports", "/notifications"]) {
+  for (const path of ["/transactions", "/customers", "/accounts", "/settings", "/reports", "/notifications", "/stock"]) {
     await admin.goto(BASE + path);
     const hasError = await admin.locator("text=Application error").count();
     ok(hasError === 0, `Admin page ${path} renders without error`);

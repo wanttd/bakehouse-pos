@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getActiveBranchIds } from "@/lib/branches";
 import { getReceiptConfig, getStoreProfile } from "@/lib/settings";
 import { ROLE } from "@/lib/constants";
-import { formatDateTime, endOfWibDay, startOfWibDay } from "@/lib/format";
+import { formatDateTime, endOfWibDay, startOfWibDay, todayWibKey } from "@/lib/format";
 import { formatRupiah } from "@/lib/safe-number";
 import { Badge, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,8 +29,10 @@ export default async function TransactionsPage({
   const params = await searchParams;
   const branchId = typeof params.branchId === "string" ? params.branchId : "";
   const status = typeof params.status === "string" ? params.status : "";
-  const from = typeof params.from === "string" ? params.from : "";
-  const to = typeof params.to === "string" ? params.to : "";
+  const fromParam = typeof params.from === "string" ? params.from : null;
+  const toParam = typeof params.to === "string" ? params.to : null;
+  const from = fromParam ?? todayWibKey();
+  const to = toParam ?? todayWibKey();
   const q = typeof params.q === "string" ? params.q.trim() : "";
 
   const where: Prisma.TransactionWhereInput = {};

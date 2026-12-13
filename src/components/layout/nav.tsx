@@ -29,6 +29,7 @@ function navItems(role: string, hasShift: boolean): NavItem[] {
       { href: "/transactions", label: "Transaksi", icon: ReceiptText },
       { href: "/notifications", label: "Notifikasi", icon: Bell },
       { href: "/customers", label: "Customer", icon: Users },
+      { href: "/stock", label: "Stok", icon: Package },
       { href: "/reports", label: "Laporan", icon: BarChart3 },
       { href: "/accounts", label: "Akun", icon: UserCog },
       { href: "/settings", label: "Pengaturan", icon: Settings },

@@ -1,35 +1,76 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Boxes, PackageMinus, PackagePlus, ShoppingCart, Wallet } from "lucide-react";
-import { requireActiveShift } from "@/lib/access";
+import { ArrowRight, Boxes, PackageMinus, PackagePlus, ReceiptText, ShoppingCart, Wallet } from "lucide-react";
+import { getActiveShift, getActiveShiftForBranch, requireUser } from "@/lib/access";
 import { prisma } from "@/lib/prisma";
 import { formatRupiah } from "@/lib/safe-number";
 import { Badge, Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/input";
 
-export default async function StockDashboardPage() {
-  const { shift } = await requireActiveShift();
-  if (!shift) redirect("/select-branch");
+export default async function StockDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const user = await requireUser();
+  const isAdmin = user.role === "SUPER_ADMIN";
+  const params = await searchParams;
+
+  let branchId = "";
+  let shift: Awaited<ReturnType<typeof getActiveShift>> = null;
+  let activeBranches: { id: string; name: string }[] = [];
+
+  if (isAdmin) {
+    activeBranches = await prisma.branch.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    });
+    const requested = typeof params.branchId === "string" ? params.branchId : "";
+    branchId = activeBranches.find((b) => b.id === requested)?.id ?? activeBranches[0]?.id ?? "";
+  } else {
+    shift = await getActiveShift(user.id);
+    if (!shift) redirect("/select-branch");
+    branchId = shift.branchId;
+  }
+
+  if (!branchId) {
+    return (
+      <div>
+        <h1 className="text-lg font-bold text-stone-900">Stok</h1>
+        <p className="mt-1 text-sm text-stone-500">
+          Belum ada cabang aktif. Tambahkan cabang terlebih dahulu di menu Pengaturan.
+        </p>
+      </div>
+    );
+  }
+
+  const branch = await prisma.branch.findUnique({ where: { id: branchId } });
+  if (!branch) redirect(isAdmin ? "/stock" : "/select-branch");
+
+  if (isAdmin) {
+    shift = await getActiveShiftForBranch(branchId);
+  }
 
   const [products, stocks, transfers, usages, soldItems] = await Promise.all([
     prisma.product.findMany({
       where: { isActive: true },
       orderBy: [{ category: "asc" }, { name: "asc" }],
     }),
-    prisma.branchStock.findMany({ where: { branchId: shift.branchId } }),
-    prisma.stockTransfer.findMany({
-      where: { shiftId: shift.id },
-      include: { items: true },
-    }),
-    prisma.stockUsage.findMany({
-      where: { shiftId: shift.id },
-      select: { qty: true },
-    }),
-    prisma.transactionItem.findMany({
-      where: {
-        transaction: { shiftId: shift.id, status: { not: "VOIDED" } },
-      },
-      select: { productId: true, qty: true, subtotal: true },
-    }),
+    prisma.branchStock.findMany({ where: { branchId } }),
+    shift
+      ? prisma.stockTransfer.findMany({ where: { shiftId: shift.id }, include: { items: true } })
+      : Promise.resolve([]),
+    shift
+      ? prisma.stockUsage.findMany({ where: { shiftId: shift.id }, select: { qty: true } })
+      : Promise.resolve([]),
+    shift
+      ? prisma.transactionItem.findMany({
+          where: { transaction: { shiftId: shift.id, status: { not: "VOIDED" } } },
+          select: { productId: true, qty: true, subtotal: true },
+        })
+      : Promise.resolve([]),
   ]);
 
   const stockMap = new Map(stocks.map((s) => [s.productId, s.qty]));
@@ -73,9 +114,24 @@ export default async function StockDashboardPage() {
       <div>
         <h1 className="text-lg font-bold text-stone-900">Stok</h1>
         <p className="text-xs text-stone-500">
-          {shift.branch.name} &middot; <span className="font-mono">{shift.shiftCode}</span> &middot;{" "}
-          {shift.cashier.name}
+          {isAdmin
+            ? `Ringkasan stok ${branch.name}${shift ? ` \u00b7 ${shift.shiftCode}` : " \u00b7 tidak ada shift aktif"}`
+            : `${branch.name} \u00b7 ${shift?.shiftCode} \u00b7 ${shift?.cashier.name}`}
         </p>
+        {isAdmin ? (
+          <form className="mt-2 flex gap-2">
+            <Select name="branchId" defaultValue={branchId} aria-label="Pilih cabang" className="flex-1">
+              {activeBranches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </Select>
+            <Button type="submit" size="md" className="shrink-0">
+              Tampilkan
+            </Button>
+          </form>
+        ) : null}
       </div>
 
       <section>
@@ -111,39 +167,74 @@ export default async function StockDashboardPage() {
       </section>
 
       <Card className="p-3">
-        <p className="text-sm font-semibold text-stone-900">Pergerakan Shift Ini</p>
-        <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-emerald-50 px-2 py-2">
-            <p className="text-[10px] uppercase text-emerald-700">Transfer Masuk</p>
-            <p className="text-base font-bold text-emerald-800">+{transferQty}</p>
-            <p className="text-[10px] text-emerald-700/70">pcs</p>
-          </div>
-          <div className="rounded-xl bg-amber-50 px-2 py-2">
-            <p className="text-[10px] uppercase text-amber-700">Pemakaian</p>
-            <p className="text-base font-bold text-amber-800">-{usageQty}</p>
-            <p className="text-[10px] text-amber-700/70">pcs</p>
-          </div>
-          <div className="rounded-xl bg-brand-50 px-2 py-2">
-            <p className="text-[10px] uppercase text-brand-700">Terjual</p>
-            <p className="text-base font-bold text-brand-800">{soldQty}</p>
-            <p className="text-[10px] text-brand-700/70">{formatRupiah(soldValue)}</p>
-          </div>
-        </div>
+        <p className="text-sm font-semibold text-stone-900">
+          {shift ? "Pergerakan Shift Ini" : "Pergerakan Stok"}
+        </p>
+        {shift ? (
+          <>
+            <p className="text-[11px] text-stone-500">
+              {shift.shiftCode} &middot; {shift.cashier.name}
+            </p>
+            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-emerald-50 px-2 py-2">
+                <p className="text-[10px] uppercase text-emerald-700">Transfer Masuk</p>
+                <p className="text-base font-bold text-emerald-800">+{transferQty}</p>
+                <p className="text-[10px] text-emerald-700/70">pcs</p>
+              </div>
+              <div className="rounded-xl bg-amber-50 px-2 py-2">
+                <p className="text-[10px] uppercase text-amber-700">Pemakaian</p>
+                <p className="text-base font-bold text-amber-800">-{usageQty}</p>
+                <p className="text-[10px] text-amber-700/70">pcs</p>
+              </div>
+              <div className="rounded-xl bg-brand-50 px-2 py-2">
+                <p className="text-[10px] uppercase text-brand-700">Terjual</p>
+                <p className="text-base font-bold text-brand-800">{soldQty}</p>
+                <p className="text-[10px] text-brand-700/70">{formatRupiah(soldValue)}</p>
+              </div>
+            </div>
+          </>
+        ) : (
+          <p className="mt-1 text-xs text-stone-500">
+            Tidak ada shift aktif di cabang ini. Pergerakan shift akan tampil saat kasir membuka shift.
+          </p>
+        )}
+
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <Link
-            href="/stock/transfer"
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50"
-          >
-            <PackagePlus className="h-4 w-4 shrink-0" />
-            Stok Masuk
-          </Link>
-          <Link
-            href="/stock/usage"
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50"
-          >
-            <PackageMinus className="h-4 w-4 shrink-0" />
-            Pemakaian
-          </Link>
+          {!isAdmin ? (
+            <>
+              <Link
+                href="/stock/transfer"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <PackagePlus className="h-4 w-4 shrink-0" />
+                Stok Masuk
+              </Link>
+              <Link
+                href="/stock/usage"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <PackageMinus className="h-4 w-4 shrink-0" />
+                Pemakaian
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href={`/transactions?branchId=${branchId}`}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <ReceiptText className="h-4 w-4 shrink-0" />
+                Transaksi Cabang
+              </Link>
+              <Link
+                href={`/reports?branchId=${branchId}`}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <Boxes className="h-4 w-4 shrink-0" />
+                Laporan Cabang
+              </Link>
+            </>
+          )}
         </div>
       </Card>
 
@@ -169,8 +260,7 @@ export default async function StockDashboardPage() {
         <h2 className="mb-2 text-sm font-semibold text-stone-900">Daftar Stok Produk</h2>
         <Card className="divide-y divide-stone-100 overflow-hidden">
           {rows.map((row) => {
-            const status =
-              row.stock <= 0 ? "Habis" : row.stock <= 5 ? "Menipis" : "Tersedia";
+            const status = row.stock <= 0 ? "Habis" : row.stock <= 5 ? "Menipis" : "Tersedia";
             const badgeClass =
               row.stock <= 0
                 ? "border-rose-200 bg-rose-50 text-rose-700"
@@ -204,11 +294,11 @@ export default async function StockDashboardPage() {
 
       <div className="flex justify-center pb-2">
         <Link
-          href="/pos"
+          href={isAdmin ? `/transactions?branchId=${branchId}` : "/pos"}
           className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-xs font-medium text-white hover:bg-brand-700"
         >
-          <ShoppingCart className="h-4 w-4 shrink-0" />
-          Buka Kasir
+          {isAdmin ? <ReceiptText className="h-4 w-4 shrink-0" /> : <ShoppingCart className="h-4 w-4 shrink-0" />}
+          {isAdmin ? "Lihat Transaksi Cabang" : "Buka Kasir"}
           <ArrowRight className="h-3.5 w-3.5 shrink-0" />
         </Link>
       </div>

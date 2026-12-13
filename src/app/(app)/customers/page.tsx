@@ -18,8 +18,10 @@ export default async function CustomersPage({
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const branchId = typeof params.branchId === "string" ? params.branchId : "";
-  const from = typeof params.from === "string" ? params.from : "";
-  const to = typeof params.to === "string" ? params.to : "";
+  const fromParam = typeof params.from === "string" ? params.from : null;
+  const toParam = typeof params.to === "string" ? params.to : null;
+  const from = fromParam ?? todayWibKey();
+  const to = toParam ?? todayWibKey();
   const sort = typeof params.sort === "string" ? params.sort : "recent";
 
   const where = {
