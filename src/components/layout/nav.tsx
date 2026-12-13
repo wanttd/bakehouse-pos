@@ -9,10 +9,10 @@ import {
   Package,
   PackageMinus,
   ReceiptText,
+  Settings,
   ShoppingCart,
   Store,
   UserCog,
-  UserRound,
   Users,
   Wallet,
 } from "lucide-react";
@@ -30,7 +30,7 @@ function navItems(role: string, hasShift: boolean): NavItem[] {
       { href: "/customers", label: "Customer", icon: Users },
       { href: "/reports", label: "Laporan", icon: BarChart3 },
       { href: "/accounts", label: "Akun", icon: UserCog },
-      { href: "/settings?tab=profile", label: "Profil", icon: UserRound },
+      { href: "/settings", label: "Pengaturan", icon: Settings },
     ];
   }
 
