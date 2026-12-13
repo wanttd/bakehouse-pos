@@ -31,6 +31,10 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
     return { error: "Akun ini nonaktif. Hubungi Super Admin." };
   }
 
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { lastLoginAt: new Date() },
+  });
   await createSession(user.id);
   redirect(postLoginPath(user.role));
 }

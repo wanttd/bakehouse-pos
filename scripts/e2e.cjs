@@ -41,6 +41,12 @@ async function login(page, username, password) {
     ok(hasError === 0, `Admin page ${path} renders without error`);
   }
 
+  await admin.goto(BASE + "/accounts");
+  ok(
+    (await admin.getByText(/Terakhir login:/).count()) > 0,
+    "Riwayat login terakhir tampil di Tab Akun"
+  );
+
   await admin.goto(BASE + "/settings");
   ok(
     await admin.getByText("Identitas & Logo Toko").isVisible(),

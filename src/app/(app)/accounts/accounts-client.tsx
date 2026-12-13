@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { Alert, Badge, Card } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 
 type UserRow = {
   id: string;
@@ -35,6 +35,7 @@ type UserRow = {
   branchId: string | null;
   branchName: string | null;
   activeShiftBranch: string | null;
+  lastLoginAt: string | null;
   createdAt: string;
 };
 
@@ -145,6 +146,7 @@ export function AccountsClient({ users, branches }: { users: UserRow[]; branches
                   ? `Sedang shift di ${user.activeShiftBranch}`
                   : "Offline / tidak ada shift"}
               </p>
+              <p>Terakhir login: {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : "belum pernah"}</p>
               <p>Dibuat {formatDate(user.createdAt)}</p>
             </div>
 

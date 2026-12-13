@@ -27,6 +27,7 @@ export default async function AccountsPage() {
     branchId: u.branchId,
     branchName: u.branch?.name ?? null,
     activeShiftBranch: shiftByUser.get(u.id)?.branch.name ?? null,
+    lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
     createdAt: u.createdAt.toISOString(),
   }));
 
