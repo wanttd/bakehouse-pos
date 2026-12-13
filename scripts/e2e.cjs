@@ -126,6 +126,10 @@ async function login(page, username, password) {
   ok(true, "Sign out diblokir saat shift aktif");
   await kasir.getByRole("button", { name: "Tutup Pemberitahuan" }).click();
 
+  await kasir.goto(BASE + "/stock");
+  await kasir.getByText("Ringkasan Stok").waitFor({ timeout: 20000 });
+  ok(true, "Dashboard stok per cabang shift aktif tampil");
+
   // Transfer stok
   await kasir.goto(BASE + "/stock/transfer");
   const previewInvoice = await kasir.locator("#next-invoice").inputValue();

@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Package,
   PackageMinus,
+  PackagePlus,
   ReceiptText,
   Settings,
   ShoppingCart,
@@ -40,7 +41,8 @@ function navItems(role: string, hasShift: boolean): NavItem[] {
 
   return [
     { href: "/pos", label: "Kasir", icon: ShoppingCart },
-    { href: "/stock/transfer", label: "Stok", icon: Package },
+    { href: "/stock", label: "Stok", icon: Package },
+    { href: "/stock/transfer", label: "Masuk", icon: PackagePlus },
     { href: "/stock/usage", label: "Pakai", icon: PackageMinus },
     { href: "/transactions", label: "Transaksi", icon: ReceiptText },
     { href: "/reports", label: "Laporan", icon: BarChart3 },
