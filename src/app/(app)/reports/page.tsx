@@ -352,10 +352,10 @@ export default async function ReportsPage({
 
       <Card className="p-3">
         <form className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="sm:col-span-2 lg:col-span-2">
+          <div className="min-w-0 sm:col-span-2 lg:col-span-2">
             <Label className="text-xs text-stone-500">Periode Tanggal Shift</Label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div>
+            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="min-w-0">
                 <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
                   Dari
                 </span>
@@ -364,10 +364,10 @@ export default async function ReportsPage({
                   name="from"
                   defaultValue={from}
                   aria-label="Dari tanggal"
-                  className="min-w-0"
+                  className="min-w-0 max-w-full"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
                   Sampai
                 </span>
@@ -376,7 +376,7 @@ export default async function ReportsPage({
                   name="to"
                   defaultValue={to}
                   aria-label="Sampai tanggal"
-                  className="min-w-0"
+                  className="min-w-0 max-w-full"
                 />
               </div>
             </div>
