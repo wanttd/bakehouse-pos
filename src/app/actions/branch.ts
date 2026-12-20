@@ -130,27 +130,47 @@ export async function moveActiveShiftBranchAction(input: {
         data: { branchId: target.id },
       });
 
-      // Stok fisik yang sedang dipegang shift ini ikut pindah dan MENGGANTIKAN
-      // sisa stok lama cabang tujuan (bukan ditambahkan) agar tidak dobel.
-      const sourceStocks = await tx.branchStock.findMany({
-        where: { branchId: shift.branchId },
-      });
-      await tx.branchStock.updateMany({
-        where: { branchId: target.id },
-        data: { qty: 0 },
-      });
-      for (const stock of sourceStocks) {
-        if (stock.qty !== 0) {
+      // Stok fisik dihitung ulang dari ledger shift (masuk - pakai - sales) lalu
+      // MENGGANTIKAN stok cabang tujuan, agar tidak dobel dengan sisa shift lama.
+      const [allProducts, transferItems, usageRows, saleItems] = await Promise.all([
+        tx.product.findMany({ select: { id: true } }),
+        tx.stockTransferItem.findMany({
+          where: { transfer: { shiftId: shift.id } },
+          select: { productId: true, qty: true },
+        }),
+        tx.stockUsage.findMany({
+          where: { shiftId: shift.id },
+          select: { productId: true, qty: true },
+        }),
+        tx.transactionItem.findMany({
+          where: { transaction: { shiftId: shift.id, status: { not: "VOIDED" } } },
+          select: { productId: true, qty: true },
+        }),
+      ]);
+
+      const expectedStock = new Map<string, number>(allProducts.map((p) => [p.id, 0]));
+      for (const item of transferItems) {
+        expectedStock.set(item.productId, (expectedStock.get(item.productId) ?? 0) + item.qty);
+      }
+      for (const usage of usageRows) {
+        expectedStock.set(usage.productId, (expectedStock.get(usage.productId) ?? 0) - usage.qty);
+      }
+      for (const item of saleItems) {
+        expectedStock.set(item.productId, (expectedStock.get(item.productId) ?? 0) - item.qty);
+      }
+
+      await tx.branchStock.updateMany({ where: { branchId: target.id }, data: { qty: 0 } });
+      for (const [productId, rawQty] of expectedStock) {
+        const qty = Math.max(0, rawQty);
+        if (qty > 0) {
           await tx.branchStock.upsert({
-            where: {
-              branchId_productId: { branchId: target.id, productId: stock.productId },
-            },
-            create: { branchId: target.id, productId: stock.productId, qty: stock.qty },
-            update: { qty: stock.qty },
+            where: { branchId_productId: { branchId: target.id, productId } },
+            create: { branchId: target.id, productId, qty },
+            update: { qty },
           });
         }
-        await tx.branchStock.update({ where: { id: stock.id }, data: { qty: 0 } });
       }
+      await tx.branchStock.updateMany({ where: { branchId: shift.branchId }, data: { qty: 0 } });
 
       await tx.shift.update({
         where: { id: shift.id },
