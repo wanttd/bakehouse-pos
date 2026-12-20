@@ -95,6 +95,7 @@ Konfigurasi Netlify tetap tersedia (`netlify.toml`):
 ## Catatan keamanan
 
 - Password di-hash bcrypt; halaman login tidak menampilkan akun demo.
+- **1 akun kasir hanya aktif di 1 device**: login di device baru otomatis mengakhiri sesi device lama.
 - Server memvalidasi role pada setiap aksi (Kasir terkunci pada cabang/shift aktif, Tab Customer & Account Management hanya Super Admin).
 - Stok divalidasi di server dalam transaksi atomik (tidak pernah minus).
 - Akun utama `Teddy` dilindungi dari penghapusan, penonaktifan, dan penurunan role.

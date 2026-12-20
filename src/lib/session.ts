@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
+import { ROLE } from "./constants";
 
 const COOKIE_NAME = "ms_session";
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
@@ -12,8 +13,8 @@ function secretKey() {
   return new TextEncoder().encode(secret);
 }
 
-export async function createSession(userId: string) {
-  const token = await new SignJWT({ sub: userId })
+export async function createSession(userId: string, sessionId: string) {
+  const token = await new SignJWT({ sub: userId, sid: sessionId })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE}s`)
@@ -31,6 +32,24 @@ export async function createSession(userId: string) {
 
 export async function destroySession() {
   const store = await cookies();
+  const token = store.get(COOKIE_NAME)?.value;
+
+  // Hanya lepas sesi aktif bila cookie ini memang sesi yang sedang aktif,
+  // supaya device lama tidak bisa mematikan sesi device baru.
+  if (token) {
+    try {
+      const { payload } = await jwtVerify(token, secretKey());
+      if (payload.sub && payload.sid) {
+        await prisma.user.updateMany({
+          where: { id: payload.sub, activeSessionId: String(payload.sid) },
+          data: { activeSessionId: null },
+        });
+      }
+    } catch {
+      // token tidak valid, cukup hapus cookie
+    }
+  }
+
   store.delete(COOKIE_NAME);
 }
 
@@ -63,9 +82,18 @@ export async function getSessionUser(): Promise<SessionUser | null> {
         branchId: true,
         isProtected: true,
         isActive: true,
+        activeSessionId: true,
       },
     });
     if (!user || !user.isActive) return null;
+
+    // 1 akun kasir = 1 device aktif. Login di device baru menggantikan sesi lama.
+    if (user.role === ROLE.CASHIER) {
+      if (!payload.sid || !user.activeSessionId || String(payload.sid) !== user.activeSessionId) {
+        return null;
+      }
+    }
+
     return {
       id: user.id,
       name: user.name,

@@ -4,6 +4,18 @@ const bcrypt = require("bcryptjs");
 const prisma = new PrismaClient();
 
 (async () => {
+  await prisma.user.upsert({
+    where: { username: "sessiontest" },
+    update: { passwordHash: bcrypt.hashSync("1234", 10), isActive: true, role: "CASHIER" },
+    create: {
+      name: "Session Test",
+      username: "sessiontest",
+      passwordHash: bcrypt.hashSync("1234", 10),
+      role: "CASHIER",
+      isActive: true,
+    },
+  });
+
   let cashier = await prisma.user.findUnique({ where: { username: "testkasir" } });
   if (!cashier) {
     cashier = await prisma.user.create({

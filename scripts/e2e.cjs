@@ -106,6 +106,23 @@ async function login(page, username, password) {
   await admin.locator('[role="dialog"] button[aria-label="Tutup"]').click();
   await adminCtx.close();
 
+  // 1 akun kasir = 1 device aktif: login device baru mengeluarkan device lama
+  const deviceA = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pageA = await deviceA.newPage();
+  await login(pageA, "sessiontest", "1234");
+  await pageA.waitForURL("**/select-branch", { timeout: 20000 });
+
+  const deviceB = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pageB = await deviceB.newPage();
+  await login(pageB, "sessiontest", "1234");
+  await pageB.waitForURL("**/select-branch", { timeout: 20000 });
+
+  await pageA.reload();
+  await pageA.waitForURL("**/login", { timeout: 20000 });
+  ok(true, "Device lama otomatis keluar setelah login di device baru");
+  await deviceA.close();
+  await deviceB.close();
+
   // ================= KASIR : SHIFT 1 =================
   const kasirCtx = await browser.newContext({
     viewport: { width: 390, height: 844 },

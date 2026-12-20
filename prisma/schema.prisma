@@ -18,6 +18,7 @@ model User {
   isActive     Boolean  @default(true)
   isProtected  Boolean  @default(false)
   lastLoginAt  DateTime?
+  activeSessionId String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

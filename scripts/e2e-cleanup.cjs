@@ -4,6 +4,7 @@ const prisma = new PrismaClient();
 
 (async () => {
   const testUser = await prisma.user.findUnique({ where: { username: "testkasir" } });
+  await prisma.user.deleteMany({ where: { username: "sessiontest" } });
   if (testUser) {
     const shifts = await prisma.shift.findMany({
       where: { cashierId: testUser.id },

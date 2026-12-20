@@ -31,11 +31,12 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
     return { error: "Akun ini nonaktif. Hubungi Super Admin." };
   }
 
+  const sessionId = crypto.randomUUID();
   await prisma.user.update({
     where: { id: user.id },
-    data: { lastLoginAt: new Date() },
+    data: { lastLoginAt: new Date(), activeSessionId: sessionId },
   });
-  await createSession(user.id);
+  await createSession(user.id, sessionId);
   redirect(postLoginPath(user.role));
 }
 
@@ -76,7 +77,12 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
     },
   });
 
-  await createSession(user.id);
+  const sessionId = crypto.randomUUID();
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { activeSessionId: sessionId },
+  });
+  await createSession(user.id, sessionId);
   redirect("/select-branch");
 }
 
