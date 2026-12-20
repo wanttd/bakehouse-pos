@@ -130,9 +130,14 @@ export async function moveActiveShiftBranchAction(input: {
         data: { branchId: target.id },
       });
 
-      // Stok fisik yang sedang dipegang shift ini ikut pindah.
+      // Stok fisik yang sedang dipegang shift ini ikut pindah dan MENGGANTIKAN
+      // sisa stok lama cabang tujuan (bukan ditambahkan) agar tidak dobel.
       const sourceStocks = await tx.branchStock.findMany({
         where: { branchId: shift.branchId },
+      });
+      await tx.branchStock.updateMany({
+        where: { branchId: target.id },
+        data: { qty: 0 },
       });
       for (const stock of sourceStocks) {
         if (stock.qty !== 0) {
@@ -141,7 +146,7 @@ export async function moveActiveShiftBranchAction(input: {
               branchId_productId: { branchId: target.id, productId: stock.productId },
             },
             create: { branchId: target.id, productId: stock.productId, qty: stock.qty },
-            update: { qty: { increment: stock.qty } },
+            update: { qty: stock.qty },
           });
         }
         await tx.branchStock.update({ where: { id: stock.id }, data: { qty: 0 } });

@@ -337,6 +337,14 @@ async function login(page, username, password) {
   ok(true, "Teddy memindahkan cabang shift aktif");
   await adminCtx2.close();
 
+  // Stok di cabang tujuan harus persis stok shift hasil koreksi (3 pcs),
+  // bukan sisa stok lama cabang tujuan + stok shift.
+  await kasir.goto(BASE + "/pos");
+  ok(
+    (await kasir.getByText("Stok: 3").count()) > 0,
+    "Stok di cabang tujuan sesuai setelah pindah cabang"
+  );
+
   await kasir.goto(BASE + "/shift/close");
   ok(
     (await kasir.getByText(/Tutup shift diblokir/).count()) === 0,
