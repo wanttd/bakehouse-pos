@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const prisma = new PrismaClient();
 
 (async () => {
+  await prisma.user.deleteMany({ where: { username: { startsWith: "regtest" } } });
   await prisma.user.upsert({
     where: { username: "sessiontest" },
     update: { passwordHash: bcrypt.hashSync("1234", 10), isActive: true, role: "CASHIER" },

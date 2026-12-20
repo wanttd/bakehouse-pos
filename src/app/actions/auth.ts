@@ -28,7 +28,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
     return { error: "Username atau password salah." };
   }
   if (!user.isActive) {
-    return { error: "Akun ini nonaktif. Hubungi Super Admin." };
+    return { error: "Akun belum disetujui atau sedang nonaktif. Hubungi Super Admin." };
   }
 
   const sessionId = crypto.randomUUID();
@@ -73,17 +73,20 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
       username,
       passwordHash: hashPassword(password),
       role: ROLE.CASHIER,
-      isActive: true,
+      isActive: false,
     },
   });
 
-  const sessionId = crypto.randomUUID();
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { activeSessionId: sessionId },
+  await prisma.auditLog.create({
+    data: {
+      action: "USER_REGISTER",
+      entity: "User",
+      entityId: user.id,
+      details: `Pendaftaran akun kasir ${username} menunggu persetujuan Super Admin`,
+    },
   });
-  await createSession(user.id, sessionId);
-  redirect("/select-branch");
+
+  redirect("/login?registered=pending");
 }
 
 export async function logoutAction() {

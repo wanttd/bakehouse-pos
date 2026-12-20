@@ -136,8 +136,7 @@ export async function resetPasswordAction(input: {
   return { ok: true, message: `Password ${target.username} berhasil direset.` };
 }
 
-export async function toggleUserActiveAction(userId: string): Promise<AccountState> {
-  const admin = await requireAdmin();
+export async function toggleUserActiveAction(userId: string): Promise<AccountState> {  const admin = await requireAdmin();
   const target = await prisma.user.findUnique({
     where: { id: userId },
     include: { shifts: { where: { status: SHIFT_STATUS.ACTIVE } } },
@@ -173,4 +172,34 @@ export async function toggleUserActiveAction(userId: string): Promise<AccountSta
     ok: true,
     message: `Akun ${target.username} ${target.isActive ? "dinonaktifkan" : "diaktifkan"}.`,
   };
+}
+
+export async function rejectUserAction(userId: string): Promise<AccountState> {
+  const admin = await requireAdmin();
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { _count: { select: { shifts: true, transactions: true } } },
+  });
+  if (!target) return { ok: false, error: "User tidak ditemukan." };
+  if (target.isProtected) return { ok: false, error: "Akun utama tidak dapat dihapus." };
+  if (target._count.shifts > 0 || target._count.transactions > 0) {
+    return {
+      ok: false,
+      error: "Akun sudah memiliki riwayat shift/transaksi. Nonaktifkan saja, tidak perlu dihapus.",
+    };
+  }
+
+  await prisma.user.delete({ where: { id: target.id } });
+  await prisma.auditLog.create({
+    data: {
+      userId: admin.id,
+      action: "USER_REJECT",
+      entity: "User",
+      entityId: target.id,
+      details: `Menolak pendaftaran akun ${target.username}`,
+    },
+  });
+
+  revalidatePath("/accounts");
+  return { ok: true, message: `Pendaftaran ${target.username} ditolak dan akun dihapus.` };
 }

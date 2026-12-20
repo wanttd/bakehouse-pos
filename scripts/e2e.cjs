@@ -25,6 +25,28 @@ async function login(page, username, password) {
     });
   }
 
+  // ================= REGISTRASI KASIR (BUTUH PERSETUJUAN) =================
+  const regUsername = "regtest" + Date.now().toString().slice(-6);
+  const regCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const regPage = await regCtx.newPage();
+  await regPage.goto(BASE + "/register");
+  await regPage.fill("#name", "Registrasi Test");
+  await regPage.fill("#username", regUsername);
+  await regPage.fill("#password", "1234");
+  await regPage.fill("#confirm", "1234");
+  await regPage.click('button[type="submit"]');
+  await regPage.waitForURL("**/login?registered=pending", { timeout: 20000 });
+  ok(
+    await regPage.getByText(/menunggu persetujuan Super Admin/).isVisible(),
+    "Registrasi kasir menunggu persetujuan Teddy"
+  );
+  await regPage.fill("#username", regUsername);
+  await regPage.fill("#password", "1234");
+  await regPage.click('button[type="submit"]');
+  await regPage.getByText(/belum disetujui/).waitFor({ timeout: 20000 });
+  ok(true, "Akun kasir baru belum bisa login sebelum disetujui");
+  await regCtx.close();
+
   // ================= ADMIN =================
   const adminCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const admin = await adminCtx.newPage();
@@ -34,6 +56,20 @@ async function login(page, username, password) {
   await admin.waitForURL("**/dashboard", { timeout: 20000 });
   await admin.getByText("Dashboard Manajemen Pusat").waitFor({ timeout: 20000 });
   ok(true, "Admin login -> dashboard");
+
+  // Teddy menyetujui akun kasir hasil registrasi
+  await admin.goto(BASE + "/accounts");
+  const regCard = admin.locator("div.rounded-2xl.border", { hasText: regUsername }).last();
+  await regCard.getByRole("button", { name: "Setujui" }).click();
+  await admin.getByText(new RegExp(`${regUsername}.*diaktifkan`)).waitFor({ timeout: 20000 });
+  ok(true, "Teddy menyetujui akun kasir baru");
+
+  const regCtx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const regPage2 = await regCtx2.newPage();
+  await login(regPage2, regUsername, "1234");
+  await regPage2.waitForURL("**/select-branch", { timeout: 20000 });
+  ok(true, "Akun kasir bisa login setelah disetujui Teddy");
+  await regCtx2.close();
 
   for (const path of ["/transactions", "/customers", "/accounts", "/settings", "/reports", "/notifications", "/stock"]) {
     await admin.goto(BASE + path);

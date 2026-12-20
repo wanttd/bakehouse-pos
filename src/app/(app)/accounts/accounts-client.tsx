@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import {
   createUserAction,
+  rejectUserAction,
   resetPasswordAction,
   toggleUserActiveAction,
   updateUserAction,
@@ -49,6 +50,7 @@ export function AccountsClient({ users, branches }: { users: UserRow[]; branches
   const [createOpen, setCreateOpen] = useState(false);
   const [editUser, setEditUser] = useState<UserRow | null>(null);
   const [resetUser, setResetUser] = useState<UserRow | null>(null);
+  const [rejectTarget, setRejectTarget] = useState<UserRow | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -129,10 +131,16 @@ export function AccountsClient({ users, branches }: { users: UserRow[]; branches
                   className={
                     user.isActive
                       ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : "border-stone-200 bg-stone-100 text-stone-500"
+                      : user.lastLoginAt
+                        ? "border-stone-200 bg-stone-100 text-stone-500"
+                        : "border-amber-200 bg-amber-50 text-amber-700"
                   }
                 >
-                  {user.isActive ? "Aktif" : "Nonaktif"}
+                  {user.isActive
+                    ? "Aktif"
+                    : user.lastLoginAt
+                      ? "Nonaktif"
+                      : "Menunggu Persetujuan"}
                 </Badge>
               </div>
             </div>
@@ -182,8 +190,19 @@ export function AccountsClient({ users, branches }: { users: UserRow[]; branches
                 ) : (
                   <UserCheck className="h-3.5 w-3.5 shrink-0" />
                 )}
-                {user.isActive ? "Nonaktifkan" : "Aktifkan"}
+                {user.isActive ? "Nonaktifkan" : user.lastLoginAt ? "Aktifkan" : "Setujui"}
               </button>
+              {!user.isActive && !user.lastLoginAt && !user.isProtected ? (
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setRejectTarget(user)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-2.5 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-40"
+                >
+                  <UserX className="h-3.5 w-3.5 shrink-0" />
+                  Tolak
+                </button>
+              ) : null}
               {user.isProtected ? (
                 <Badge className="border-amber-200 bg-amber-50 text-amber-700">
                   <ShieldCheck className="h-3 w-3" />
@@ -404,6 +423,40 @@ export function AccountsClient({ users, branches }: { users: UserRow[]; branches
             </Button>
           </form>
         ) : null}
+      </Modal>
+
+      {/* Tolak pendaftaran */}
+      <Modal
+        open={Boolean(rejectTarget)}
+        onClose={() => setRejectTarget(null)}
+        title="Tolak Pendaftaran Akun?"
+        description={rejectTarget ? `@${rejectTarget.username} \u00b7 ${rejectTarget.name}` : undefined}
+      >
+        <div className="space-y-3">
+          <Alert tone="warning">
+            Akun yang ditolak akan <b>dihapus permanen</b>. Tindakan ini tidak dapat dibatalkan.
+          </Alert>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={() => setRejectTarget(null)}>
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              disabled={pending}
+              onClick={() => {
+                if (!rejectTarget) return;
+                run(
+                  () => rejectUserAction(rejectTarget.id),
+                  () => setRejectTarget(null)
+                );
+              }}
+            >
+              <UserX className="h-4 w-4" />
+              Ya, Tolak &amp; Hapus
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );
