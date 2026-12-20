@@ -23,7 +23,7 @@ export default async function SelectBranchPage({
 
   const [branches, profile, latestClosed, reportedShift] = await Promise.all([
     prisma.branch.findMany({
-      where: { isActive: true },
+      where: { isActive: true, isSelectable: true },
       orderBy: { name: "asc" },
       include: {
         shifts: {

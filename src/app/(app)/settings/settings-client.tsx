@@ -15,6 +15,7 @@ export type BranchData = {
   address: string | null;
   phone: string | null;
   isActive: boolean;
+  isSelectable: boolean;
 };
 
 export type ProductData = {

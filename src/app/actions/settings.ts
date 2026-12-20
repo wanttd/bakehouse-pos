@@ -121,6 +121,7 @@ export async function saveBranchAction(
   const address = nullable(formData, "address");
   const phone = nullable(formData, "phone");
   const isActive = bool(formData, "isActive");
+  const isSelectable = bool(formData, "isSelectable");
 
   if (!name || !code) return { error: "Nama dan kode cabang wajib diisi." };
 
@@ -130,9 +131,14 @@ export async function saveBranchAction(
   if (duplicate) return { error: "Kode cabang sudah dipakai." };
 
   if (id) {
-    await prisma.branch.update({ where: { id }, data: { name, code, address, phone, isActive } });
+    await prisma.branch.update({
+      where: { id },
+      data: { name, code, address, phone, isActive, isSelectable },
+    });
   } else {
-    await prisma.branch.create({ data: { name, code, address, phone, isActive } });
+    await prisma.branch.create({
+      data: { name, code, address, phone, isActive, isSelectable },
+    });
   }
 
   revalidatePath("/settings");

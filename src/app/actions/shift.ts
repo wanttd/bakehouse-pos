@@ -26,6 +26,9 @@ export async function openShiftAction(
   if (!branch || !branch.isActive) {
     return { error: "Cabang tidak ditemukan atau sedang nonaktif." };
   }
+  if (!branch.isSelectable) {
+    return { error: "Cabang ini disembunyikan dari pilihan buka shift." };
+  }
 
   const existingUserShift = await prisma.shift.findFirst({
     where: { cashierId: user.id, status: SHIFT_STATUS.ACTIVE },

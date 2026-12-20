@@ -42,6 +42,7 @@ export default async function SettingsPage({
           address: b.address,
           phone: b.phone,
           isActive: b.isActive,
+          isSelectable: b.isSelectable,
         }))}
         products={products.map((p) => ({
           id: p.id,

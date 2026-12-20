@@ -94,6 +94,11 @@ export function BranchSettings({ branches }: { branches: BranchData[] }) {
               >
                 {b.isActive ? "Aktif" : "Nonaktif"}
               </Badge>
+              {!b.isSelectable ? (
+                <Badge className="mt-1 border-amber-200 bg-amber-50 text-amber-700">
+                  Disembunyikan dari pilihan shift
+                </Badge>
+              ) : null}
             </div>
             <div className="flex shrink-0 flex-col gap-1">
               <button
@@ -167,6 +172,15 @@ export function BranchSettings({ branches }: { branches: BranchData[] }) {
               className="h-4 w-4"
             />
             Cabang aktif
+          </label>
+          <label className="flex items-center gap-2 text-sm text-stone-700">
+            <input
+              type="checkbox"
+              name="isSelectable"
+              defaultChecked={current?.isSelectable ?? true}
+              className="h-4 w-4"
+            />
+            Tampilkan di pilihan buka shift kasir
           </label>
           {modalError ? <Alert tone="error">{modalError}</Alert> : null}
           <Button type="submit" className="w-full" disabled={pending}>

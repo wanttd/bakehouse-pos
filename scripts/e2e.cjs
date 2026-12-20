@@ -60,6 +60,7 @@ async function login(page, username, password) {
   await admin.fill("#branch-name", testBranchName);
   await admin.fill("#branch-code", testBranchCode);
   await admin.locator('input[name="isActive"]').uncheck();
+  await admin.locator('input[name="isSelectable"]').uncheck();
   await admin.getByRole("button", { name: /Simpan Cabang/ }).click();
   await admin.getByText("Cabang baru ditambahkan.").waitFor({ timeout: 20000 });
 
@@ -70,6 +71,10 @@ async function login(page, username, password) {
   );
 
   await admin.goto(BASE + "/settings?tab=profile");
+  ok(
+    (await admin.getByText("Disembunyikan dari pilihan shift").count()) > 0,
+    "Opsi sembunyikan cabang dari pilihan shift tersimpan"
+  );
   await admin
     .locator("div.rounded-2xl.border", { hasText: testBranchName })
     .last()
