@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { TransactionCard, type TxListItem } from "./transaction-card";
 import { SendSummaryButton } from "./send-summary-button";
+import { MoveShiftBranchButton } from "./move-shift-branch";
 
 export default async function TransactionsPage({
   searchParams,
@@ -222,11 +223,20 @@ export default async function TransactionsPage({
                       Omset: <b>{formatRupiah(totals?._sum.total ?? 0)}</b> &middot;{" "}
                       {totals?._count._all ?? 0} transaksi
                     </p>
-                    <div className="mt-2">
+                    <div className="mt-2 flex flex-wrap gap-1.5">
                       <SendSummaryButton
                         shiftId={s.id}
                         label="Kirim Laporan Sementara"
                         brand={{ name: profile.brandName, logoUrl: profile.logoDataUrl }}
+                      />
+                      <MoveShiftBranchButton
+                        shiftId={s.id}
+                        shiftCode={s.shiftCode ?? "-"}
+                        cashierName={s.cashier.name}
+                        currentBranchId={s.branchId}
+                        currentBranchName={s.branch.name}
+                        branches={branches.map((b) => ({ id: b.id, name: b.name }))}
+                        busyBranchIds={activeShifts.map((item) => item.branchId)}
                       />
                     </div>
                   </div>

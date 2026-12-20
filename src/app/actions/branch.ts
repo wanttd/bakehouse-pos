@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma, withTransaction } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/access";
+import { requireAdmin, requireUser } from "@/lib/access";
+import { ROLE } from "@/lib/constants";
 
 export type BranchDeleteState = { ok?: boolean; error?: string; message?: string };
 
@@ -71,4 +72,110 @@ export async function deleteBranchAction(input: {
   revalidatePath("/notifications");
   revalidatePath("/customers");
   return { ok: true, message: `Cabang ${branch.name} beserta seluruh datanya berhasil dihapus.` };
+}
+
+export async function moveActiveShiftBranchAction(input: {
+  shiftId: string;
+  targetBranchId: string;
+}): Promise<{ ok: boolean; error?: string; message?: string }> {
+  const admin = await requireUser();
+  if (admin.role !== ROLE.SUPER_ADMIN) {
+    return { ok: false, error: "Hanya Super Admin yang dapat memindahkan cabang shift." };
+  }
+
+  const shift = await prisma.shift.findUnique({
+    where: { id: input.shiftId },
+    include: { branch: true, cashier: true },
+  });
+  if (!shift) return { ok: false, error: "Shift tidak ditemukan." };
+  if (shift.status !== "ACTIVE") {
+    return { ok: false, error: "Hanya shift yang masih aktif yang dapat dipindahkan." };
+  }
+  if (input.targetBranchId === shift.branchId) {
+    return { ok: false, error: "Pilih cabang tujuan yang berbeda dari cabang sekarang." };
+  }
+
+  const target = await prisma.branch.findUnique({ where: { id: input.targetBranchId } });
+  if (!target || !target.isActive) {
+    return { ok: false, error: "Cabang tujuan tidak ditemukan atau sedang nonaktif." };
+  }
+
+  const targetShift = await prisma.shift.findFirst({
+    where: { branchId: target.id, status: "ACTIVE" },
+  });
+  if (targetShift) {
+    return { ok: false, error: "Cabang tujuan masih memiliki shift aktif. Tutup shift tersebut dulu." };
+  }
+
+  try {
+    await withTransaction(async (tx) => {
+      await tx.transaction.updateMany({
+        where: { shiftId: shift.id },
+        data: { branchId: target.id },
+      });
+      await tx.receiptLog.updateMany({
+        where: { transaction: { shiftId: shift.id } },
+        data: { branchId: target.id },
+      });
+      await tx.stockTransfer.updateMany({
+        where: { shiftId: shift.id },
+        data: { branchId: target.id },
+      });
+      await tx.stockUsage.updateMany({
+        where: { shiftId: shift.id },
+        data: { branchId: target.id },
+      });
+      await tx.stockCorrectionRequest.updateMany({
+        where: { shiftId: shift.id },
+        data: { branchId: target.id },
+      });
+
+      // Stok fisik yang sedang dipegang shift ini ikut pindah.
+      const sourceStocks = await tx.branchStock.findMany({
+        where: { branchId: shift.branchId },
+      });
+      for (const stock of sourceStocks) {
+        if (stock.qty !== 0) {
+          await tx.branchStock.upsert({
+            where: {
+              branchId_productId: { branchId: target.id, productId: stock.productId },
+            },
+            create: { branchId: target.id, productId: stock.productId, qty: stock.qty },
+            update: { qty: { increment: stock.qty } },
+          });
+        }
+        await tx.branchStock.update({ where: { id: stock.id }, data: { qty: 0 } });
+      }
+
+      await tx.shift.update({
+        where: { id: shift.id },
+        data: { branchId: target.id },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId: admin.id,
+          action: "SHIFT_MOVE_BRANCH",
+          entity: "Shift",
+          entityId: shift.id,
+          details: `Pindah cabang ${shift.branch.name} -> ${target.name} (${shift.shiftCode ?? shift.id})`,
+        },
+      });
+    });
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Gagal memindahkan cabang shift.",
+    };
+  }
+
+  revalidatePath("/transactions");
+  revalidatePath("/pos");
+  revalidatePath("/stock");
+  revalidatePath("/reports");
+  revalidatePath("/notifications");
+  return {
+    ok: true,
+    message: `Shift ${shift.shiftCode ?? ""} dipindahkan dari ${shift.branch.name} ke ${target.name}.`,
+  };
 }

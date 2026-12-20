@@ -322,6 +322,19 @@ async function login(page, username, password) {
   await admin2.getByRole("button", { name: /Verifikasi Selisih Opname/ }).first().click();
   await admin2.getByText("Selisih opname berhasil diverifikasi.").waitFor({ timeout: 20000 });
   ok(true, "Teddy memverifikasi selisih opname");
+
+  // Koreksi cabang shift aktif
+  await admin2.goto(BASE + "/transactions");
+  await admin2.getByRole("button", { name: /Pindahkan Cabang/ }).first().click();
+  await admin2.getByText("Pindahkan Cabang Shift Aktif?").waitFor({ timeout: 10000 });
+  const targetValue = await admin2
+    .locator('#move-target option:not([disabled]):not([value=""])')
+    .first()
+    .getAttribute("value");
+  await admin2.selectOption("#move-target", targetValue);
+  await admin2.getByRole("button", { name: /Pindahkan Sekarang/ }).click();
+  await admin2.getByText(/dipindahkan dari/).waitFor({ timeout: 20000 });
+  ok(true, "Teddy memindahkan cabang shift aktif");
   await adminCtx2.close();
 
   await kasir.goto(BASE + "/shift/close");
