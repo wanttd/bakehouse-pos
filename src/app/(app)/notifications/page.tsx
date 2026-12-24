@@ -285,7 +285,7 @@ export default async function NotificationsPage({
         </Badge>
       </div>
 
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+      <div className="flex flex-wrap gap-1.5">
         {KATEGORI.map((k) => {
           const count =
             k.value === "transaksi"

@@ -87,7 +87,7 @@ export function MoveShiftBranchButton({
               onChange={(e) => setTarget(e.target.value)}
               className="h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm"
             >
-              <option value="">Pilih cabang tujuan...</option>
+              <option value="">Pilih cabang tujuan…</option>
               {branches
                 .filter((b) => b.id !== currentBranchId)
                 .map((b) => (
@@ -107,7 +107,7 @@ export function MoveShiftBranchButton({
             </Button>
             <Button type="button" onClick={submit} disabled={!target || pending}>
               <ArrowLeftRight className="h-4 w-4" />
-              {pending ? "Memindahkan..." : "Pindahkan Sekarang"}
+              {pending ? "Memindahkan…" : "Pindahkan Sekarang"}
             </Button>
           </div>
         </div>

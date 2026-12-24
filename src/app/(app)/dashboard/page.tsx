@@ -11,7 +11,7 @@ import {
 import { requireAdmin } from "@/lib/access";
 import { prisma } from "@/lib/prisma";
 import { getActiveBranchIds } from "@/lib/branches";
-import { endOfWibDay, formatDateTime, formatTime, startOfWibDay, todayWibKey } from "@/lib/format";
+import { endOfWibDay, formatDate, formatDateTime, formatTime, startOfWibDay, todayWibKey } from "@/lib/format";
 import { formatRupiah } from "@/lib/safe-number";
 import { Badge, Card } from "@/components/ui/card";
 
@@ -64,7 +64,7 @@ export default async function DashboardPage() {
         <div>
           <h1 className="text-lg font-bold text-stone-900">Dashboard Manajemen Pusat</h1>
           <p className="text-xs text-stone-500">
-            Selamat datang, {admin.name} &middot; {today}
+            Selamat datang, {admin.name} &middot; {formatDate(today)}
           </p>
         </div>
         {pendingCount > 0 ? (
@@ -190,7 +190,7 @@ export default async function DashboardPage() {
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-sm font-semibold">{formatRupiah(t.total)}</p>
-                  <p className="text-[10px] uppercase text-stone-400">{t.paymentMethod}</p>
+                  <p className="text-[11px] text-stone-400">{t.paymentMethod}</p>
                 </div>
               </li>
             ))}
@@ -223,12 +223,12 @@ function KpiCard({
 }) {
   return (
     <Card className={`p-3 ${accent ? "border-brand-200 bg-brand-50/60" : ""}`}>
-      <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-stone-500">
+      <p className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
         <span className={accent ? "text-brand-600" : "text-stone-400"}>{icon}</span>
         {label}
       </p>
       <p className={`mt-1 text-lg font-bold ${accent ? "text-brand-700" : "text-stone-900"}`}>{value}</p>
-      <p className="truncate text-[11px] text-stone-500">{hint}</p>
+      <p className="text-xs leading-snug text-stone-500">{hint}</p>
     </Card>
   );
 }

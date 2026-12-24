@@ -356,7 +356,7 @@ export default async function ReportsPage({
             <Label className="text-xs text-stone-500">Periode Tanggal Shift</Label>
             <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="min-w-0">
-                <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
+                <span className="mb-0.5 block text-xs font-medium text-stone-500">
                   Dari
                 </span>
                 <Input
@@ -368,7 +368,7 @@ export default async function ReportsPage({
                 />
               </div>
               <div className="min-w-0">
-                <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
+                <span className="mb-0.5 block text-xs font-medium text-stone-500">
                   Sampai
                 </span>
                 <Input
@@ -723,7 +723,7 @@ function SectionHeader({ index, title }: { index: string; title: string }) {
 function Stat({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="rounded-xl bg-stone-50 px-3 py-2">
-      <p className="text-[10px] uppercase tracking-wide text-stone-500">{label}</p>
+      <p className="text-xs font-medium text-stone-500">{label}</p>
       <p className={`text-sm font-bold ${accent ? "text-brand-700" : "text-stone-900"}`}>{value}</p>
     </div>
   );

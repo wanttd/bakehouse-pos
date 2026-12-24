@@ -85,7 +85,7 @@ export function StockInvoiceView({
         <div className="flex justify-between gap-2 border-b border-dotted border-stone-200 py-0.5">
           <span className="text-stone-500">ID Shift</span>
           <span className="font-mono font-medium">
-            {invoice.shiftCode ?? invoice.shiftId.slice(0, 14) + "..."}
+            {invoice.shiftCode ?? invoice.shiftId.slice(0, 14) + "…"}
           </span>
         </div>
         <div className="flex justify-between gap-2 border-b border-dotted border-stone-200 py-0.5">
@@ -252,7 +252,7 @@ export function StockInvoiceButton({
           {!blob ? (
             <p className="flex items-center gap-1.5 text-xs text-stone-400">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Menyiapkan invoice resolusi tinggi...
+              Menyiapkan invoice resolusi tinggi…
             </p>
           ) : null}
         </div>

@@ -89,7 +89,7 @@ export function AccountsClient({ users, branches }: { users: UserRow[]; branches
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari nama / username..."
+            placeholder="Cari nama / username…"
             className="pl-11"
           />
         </div>

@@ -157,7 +157,7 @@ export function TransferClient({
           </span>
           <Button type="button" size="sm" variant="outline" onClick={syncQueue} disabled={syncing}>
             <RefreshCw className={`h-4 w-4 shrink-0 ${syncing ? "animate-spin" : ""}`} />
-            {syncing ? "Sinkron..." : "Sinkronkan"}
+            {syncing ? "Sinkron…" : "Sinkronkan"}
           </Button>
         </div>
       ) : null}
@@ -193,7 +193,7 @@ export function TransferClient({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari produk..."
+            placeholder="Cari produk…"
             className="pl-11"
           />
         </div>
@@ -270,7 +270,7 @@ export function TransferClient({
           disabled={pending}
         >
           <Save className="h-5 w-5 shrink-0" />
-          {pending ? "Menyimpan..." : "Simpan Transfer Masuk"}
+          {pending ? "Menyimpan…" : "Simpan Transfer Masuk"}
         </Button>
       </div>
     </div>

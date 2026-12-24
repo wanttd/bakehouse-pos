@@ -294,7 +294,7 @@ export function ReportPartsModal({
           {capturingPart ? (
             <p className="flex items-center gap-1.5 text-xs text-stone-400">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Menyiapkan gambar bagian {capturingPart}...
+              Menyiapkan gambar bagian {capturingPart}…
             </p>
           ) : null}
         </div>

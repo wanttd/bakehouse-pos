@@ -86,7 +86,7 @@ export function SettingsClient({
 
   return (
     <div>
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
         {TABS.map((t) => {
           const Icon = t.icon;
           return (
@@ -95,10 +95,10 @@ export function SettingsClient({
               type="button"
               onClick={() => setTab(t.id)}
               className={cn(
-                "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium",
+                "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-medium",
                 tab === t.id
                   ? "border-brand-600 bg-brand-600 text-white"
-                  : "border-stone-200 bg-white text-stone-600"
+                  : "border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />

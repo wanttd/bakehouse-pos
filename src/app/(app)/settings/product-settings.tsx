@@ -136,7 +136,7 @@ export function ProductSettings({ products }: { products: ProductData[] }) {
           </label>
           {modalError ? <Alert tone="error">{modalError}</Alert> : null}
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Menyimpan..." : "Simpan Produk"}
+            {pending ? "Menyimpan…" : "Simpan Produk"}
           </Button>
         </form>
       </Modal>

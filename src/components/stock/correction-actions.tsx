@@ -113,7 +113,7 @@ export function CorrectionActions({
           {state.error ? <Alert tone="error">{state.error}</Alert> : null}
           <Button type="button" className="w-full" onClick={submit} disabled={pending}>
             <Send className="h-4 w-4" />
-            {pending ? "Mengirim..." : "Kirim Pengajuan"}
+            {pending ? "Mengirim…" : "Kirim Pengajuan"}
           </Button>
         </div>
       </Modal>

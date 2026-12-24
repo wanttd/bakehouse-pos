@@ -47,7 +47,7 @@ export function LoginForm() {
       </div>
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         <LogIn className="h-5 w-5 shrink-0" />
-        {pending ? "Memproses..." : "Masuk"}
+        {pending ? "Memproses…" : "Masuk"}
       </Button>
       <p className="text-center text-sm text-stone-500">
         Belum punya akun?{" "}

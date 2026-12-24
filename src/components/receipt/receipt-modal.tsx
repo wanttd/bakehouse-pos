@@ -188,7 +188,7 @@ export function ReceiptModal({
               ) : (
                 <Send className="h-4 w-4 shrink-0" />
               )}
-              {status === "working" ? "Memproses..." : "Kirim Struk ke WhatsApp (Teks)"}
+              {status === "working" ? "Memproses…" : "Kirim Struk ke WhatsApp (Teks)"}
             </Button>
             <Button
               type="button"

@@ -41,7 +41,7 @@ export default async function AccountsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-bold text-stone-900">Account Management</h1>
+        <h1 className="text-lg font-bold text-stone-900">Manajemen Akun</h1>
         <p className="text-xs text-stone-500">
           Kelola akun, password, dan role pengguna POS &middot; khusus Teddy
         </p>
@@ -49,19 +49,19 @@ export default async function AccountsPage() {
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Card className="p-3">
-          <p className="text-[10px] uppercase tracking-wide text-stone-500">Total User</p>
+          <p className="text-xs font-medium text-stone-500">Total User</p>
           <p className="text-lg font-bold">{stats.total}</p>
         </Card>
         <Card className="p-3">
-          <p className="text-[10px] uppercase tracking-wide text-stone-500">Akun Aktif</p>
+          <p className="text-xs font-medium text-stone-500">Akun Aktif</p>
           <p className="text-lg font-bold text-emerald-700">{stats.active}</p>
         </Card>
         <Card className="p-3">
-          <p className="text-[10px] uppercase tracking-wide text-stone-500">Super Admin</p>
+          <p className="text-xs font-medium text-stone-500">Super Admin</p>
           <p className="text-lg font-bold text-purple-700">{stats.admins}</p>
         </Card>
         <Card className="p-3">
-          <p className="text-[10px] uppercase tracking-wide text-stone-500">Kasir</p>
+          <p className="text-xs font-medium text-stone-500">Kasir</p>
           <p className="text-lg font-bold text-sky-700">{stats.cashiers}</p>
         </Card>
       </div>

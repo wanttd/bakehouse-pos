@@ -197,7 +197,7 @@ export function ProfileSettings({
 
           <Button type="submit" disabled={pending || compressing}>
             <Save className="h-4 w-4 shrink-0" />
-            {pending ? "Menyimpan..." : "Simpan Profil Toko"}
+            {pending ? "Menyimpan…" : "Simpan Profil Toko"}
           </Button>
         </form>
       </Card>

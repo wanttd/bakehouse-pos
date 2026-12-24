@@ -139,7 +139,7 @@ export function OpnameVerificationCard({
         ) : (
           <ClipboardCheck className="h-4 w-4" />
         )}
-        {pending ? "Memverifikasi..." : "Verifikasi Selisih Opname"}
+        {pending ? "Memverifikasi…" : "Verifikasi Selisih Opname"}
       </Button>
       <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-stone-400">
         <CheckCircle2 className="h-3 w-3" />

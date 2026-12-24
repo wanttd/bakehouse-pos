@@ -138,30 +138,30 @@ export default async function StockDashboardPage({
         <h2 className="mb-2 text-sm font-semibold text-stone-900">Ringkasan Stok</h2>
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           <Card className="p-3">
-            <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-stone-500">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
               <Boxes className="h-3.5 w-3.5 shrink-0" />
               Total Unit
             </p>
             <p className="mt-1 text-lg font-bold text-stone-900">{totalUnits} pcs</p>
-            <p className="truncate text-[11px] text-stone-500">{rows.length} produk aktif</p>
+            <p className="text-xs leading-snug text-stone-500">{rows.length} produk aktif</p>
           </Card>
           <Card className="p-3">
-            <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-stone-500">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-stone-500">
               <Wallet className="h-3.5 w-3.5 shrink-0" />
               Nilai Stok
             </p>
             <p className="mt-1 text-lg font-bold text-brand-700">{formatRupiah(totalValue)}</p>
-            <p className="truncate text-[11px] text-stone-500">Harga jual &times; stok</p>
+            <p className="text-xs leading-snug text-stone-500">Harga jual &times; stok</p>
           </Card>
           <Card className="p-3">
-            <p className="text-[10px] uppercase tracking-wide text-stone-500">Produk Habis</p>
+            <p className="text-xs font-medium text-stone-500">Produk Habis</p>
             <p className="mt-1 text-lg font-bold text-rose-600">{outOfStock}</p>
-            <p className="truncate text-[11px] text-stone-500">stok 0</p>
+            <p className="text-xs leading-snug text-stone-500">stok 0</p>
           </Card>
           <Card className="p-3">
-            <p className="text-[10px] uppercase tracking-wide text-stone-500">Menipis</p>
+            <p className="text-xs font-medium text-stone-500">Menipis</p>
             <p className="mt-1 text-lg font-bold text-amber-600">{lowStock}</p>
-            <p className="truncate text-[11px] text-stone-500">sisa 1-5 pcs</p>
+            <p className="text-xs leading-snug text-stone-500">sisa 1-5 pcs</p>
           </Card>
         </div>
       </section>
@@ -177,17 +177,17 @@ export default async function StockDashboardPage({
             </p>
             <div className="mt-2 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-xl bg-emerald-50 px-2 py-2">
-                <p className="text-[10px] uppercase text-emerald-700">Transfer Masuk</p>
+                <p className="text-[11px] font-medium text-emerald-700">Transfer Masuk</p>
                 <p className="text-base font-bold text-emerald-800">+{transferQty}</p>
                 <p className="text-[10px] text-emerald-700/70">pcs</p>
               </div>
               <div className="rounded-xl bg-amber-50 px-2 py-2">
-                <p className="text-[10px] uppercase text-amber-700">Pemakaian</p>
+                <p className="text-[11px] font-medium text-amber-700">Pemakaian</p>
                 <p className="text-base font-bold text-amber-800">-{usageQty}</p>
                 <p className="text-[10px] text-amber-700/70">pcs</p>
               </div>
               <div className="rounded-xl bg-brand-50 px-2 py-2">
-                <p className="text-[10px] uppercase text-brand-700">Terjual</p>
+                <p className="text-[11px] font-medium text-brand-700">Terjual</p>
                 <p className="text-base font-bold text-brand-800">{soldQty}</p>
                 <p className="text-[10px] text-brand-700/70">{formatRupiah(soldValue)}</p>
               </div>

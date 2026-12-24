@@ -285,6 +285,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
 
       <div className={cn("space-y-2 border-t border-stone-100 pt-2", !cartVisible && "hidden")}>
         <select
+          aria-label="Diskon / promo"
           value={useManual ? "__manual" : discountId}
           onChange={(e) => {
             const value = e.target.value;
@@ -296,7 +297,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
               setDiscountId(value);
             }
           }}
-          className="h-10 w-full rounded-xl border border-stone-300 bg-white px-2 text-sm"
+          className="h-10 w-full rounded-xl border border-stone-300 bg-white px-2 text-sm focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
         >
           <option value="">Tanpa diskon / promo</option>
           {discounts.map((d) => (
@@ -304,20 +305,22 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
               {d.name} ({d.type === "PERCENT" ? `${d.value}%` : formatRupiah(d.value)})
             </option>
           ))}
-          <option value="__manual">Diskon manual...</option>
+          <option value="__manual">Diskon manual…</option>
         </select>
 
         {useManual ? (
           <div className="flex gap-2">
             <select
+              aria-label="Tipe diskon manual"
               value={manualType}
               onChange={(e) => setManualType(e.target.value as "PERCENT" | "NOMINAL")}
-              className="h-10 w-20 rounded-xl border border-stone-300 bg-white px-2 text-sm"
+              className="h-10 w-20 rounded-xl border border-stone-300 bg-white px-2 text-sm focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             >
               <option value="PERCENT">%</option>
               <option value="NOMINAL">Rp</option>
             </select>
             <Input
+              aria-label="Nilai diskon manual"
               inputMode="numeric"
               value={manualValue}
               onChange={(e) => setManualValue(e.target.value.replace(/\D/g, ""))}
@@ -398,11 +401,11 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari produk..."
+                placeholder="Cari produk…"
                 className="pl-11"
               />
             </div>
-            <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+            <div className="flex flex-wrap gap-1.5">
               {categories.map((c) => (
                 <button
                   key={c}
@@ -440,14 +443,14 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="min-w-0 truncate text-[9px] uppercase tracking-wide text-stone-400">
+                    <span className="min-w-0 truncate text-[11px] text-stone-500">
                       {product.category}
                     </span>
                     <Badge
                       className={
                         soldOut
-                          ? "shrink-0 border-rose-200 bg-rose-50 px-1.5 text-[9px] text-rose-700"
-                          : "shrink-0 border-emerald-200 bg-emerald-50 px-1.5 text-[9px] text-emerald-700"
+                          ? "shrink-0 border-rose-200 bg-rose-50 px-1.5 text-[10px] text-rose-700"
+                          : "shrink-0 border-emerald-200 bg-emerald-50 px-1.5 text-[10px] text-emerald-700"
                       }
                     >
                       {soldOut ? "Stok habis" : `Stok: ${remaining}`}
@@ -457,7 +460,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
                     {product.name}
                   </p>
                   {inCart > 0 ? (
-                    <span className="mt-0.5 inline-flex w-fit items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700">
+                    <span className="mt-0.5 inline-flex w-fit items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
                       {inCart} di keranjang
                     </span>
                   ) : null}
@@ -574,7 +577,7 @@ export function PosClient({ branch, cashierName, shiftCode, products, discounts,
             disabled={pending || (method === "CASH" && paidNum < total)}
             onClick={submitSale}
           >
-            {pending ? "Menyimpan transaksi..." : "Konfirmasi Pembayaran"}
+            {pending ? "Menyimpan transaksi…" : "Konfirmasi Pembayaran"}
           </Button>
         </div>
       </Modal>

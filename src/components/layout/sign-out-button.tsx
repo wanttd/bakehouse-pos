@@ -34,8 +34,8 @@ export function SignOutButton({
         onClick={() => setOpen(true)}
         className={
           full
-            ? "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-medium text-white hover:bg-rose-700"
-            : "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50"
+            ? "inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:text-stone-900"
+            : "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
         }
         aria-label="Keluar dari akun"
       >

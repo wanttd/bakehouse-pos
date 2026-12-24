@@ -23,6 +23,8 @@ body {
   color: #1c1917;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
 }
 
 /* Prevent iOS auto-zoom on form focus */

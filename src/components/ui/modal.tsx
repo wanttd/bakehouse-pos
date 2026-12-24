@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -26,19 +26,24 @@ export function Modal({
   sheet?: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
+    dialogRef.current?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      previous?.focus?.();
     };
   }, [open, onClose]);
 
@@ -66,10 +71,13 @@ export function Modal({
         aria-hidden
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
         className={cn(
-          "relative flex max-h-full w-full flex-col bg-white shadow-2xl",
+          "relative flex max-h-full w-full flex-col bg-white shadow-2xl focus:outline-none",
           sheet
             ? "max-h-[92dvh] rounded-t-3xl sm:max-h-[90dvh] sm:rounded-2xl"
             : "my-auto max-h-full rounded-2xl",
@@ -78,7 +86,11 @@ export function Modal({
       >
         <div className="flex items-start justify-between gap-3 border-b border-stone-100 px-4 py-3 sm:px-5">
           <div className="min-w-0">
-            {title ? <h2 className="text-base font-semibold text-stone-900">{title}</h2> : null}
+            {title ? (
+              <h2 id={titleId} className="text-base font-semibold text-stone-900">
+                {title}
+              </h2>
+            ) : null}
             {description ? (
               <p className="mt-0.5 text-sm text-stone-500">{description}</p>
             ) : null}
@@ -91,7 +103,9 @@ export function Modal({
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
+        <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+          {children}
+        </div>
         {footer ? (
           <div className="safe-bottom border-t border-stone-100 px-4 py-3 sm:px-5">
             {footer}

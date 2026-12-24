@@ -32,8 +32,6 @@ export function AppShell({
           brandName={brandName}
           logoUrl={logoUrl}
           notificationCount={notificationCount}
-          shiftOpenedAt={activeShift?.openedAt ?? null}
-          shiftCode={activeShift?.shiftCode ?? null}
         />
       </aside>
 
@@ -59,7 +57,7 @@ export function AppShell({
         </header>
 
         <main className="min-w-0 flex-1 px-3 pb-6 pt-4 sm:px-5 lg:px-8 lg:pb-10">
-          {children}
+          <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

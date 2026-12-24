@@ -156,7 +156,7 @@ export function ReceiptSettings({ initial }: { initial: ReceiptFormData }) {
                   id="logoUrl"
                   value={form.logoUrl ?? ""}
                   onChange={(e) => set("logoUrl", e.target.value)}
-                  placeholder="https://..."
+                  placeholder="https://…"
                 />
               </div>
             ) : null}
@@ -194,7 +194,7 @@ export function ReceiptSettings({ initial }: { initial: ReceiptFormData }) {
         <div className="border-t border-stone-100 pt-3">
           <p className="text-sm font-semibold text-stone-900">Visibilitas Informasi Transaksi</p>
           <div className="mt-2 grid gap-1 sm:grid-cols-2">
-            <Toggle label="Nomor struk (INV-...)" checked={form.showInvoiceNo} onChange={(v) => set("showInvoiceNo", v)} />
+            <Toggle label="Nomor struk (INV-…)" checked={form.showInvoiceNo} onChange={(v) => set("showInvoiceNo", v)} />
             <Toggle label="Nama kasir" checked={form.showCashier} onChange={(v) => set("showCashier", v)} />
             <Toggle
               label="Nomor WhatsApp pelanggan"
@@ -252,7 +252,7 @@ export function ReceiptSettings({ initial }: { initial: ReceiptFormData }) {
         <div className="flex flex-col gap-2 border-t border-stone-100 pt-3 sm:flex-row">
           <Button type="button" onClick={submit} disabled={pending} className="flex-1">
             <Save className="h-4 w-4 shrink-0" />
-            {pending ? "Menyimpan..." : "Simpan Pengaturan"}
+            {pending ? "Menyimpan…" : "Simpan Pengaturan"}
           </Button>
           <Button
             type="button"
@@ -269,7 +269,7 @@ export function ReceiptSettings({ initial }: { initial: ReceiptFormData }) {
       </Card>
 
       <div className="xl:sticky xl:top-20">
-        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-stone-500">
           <Check className="h-3.5 w-3.5" />
           Live Preview
         </p>

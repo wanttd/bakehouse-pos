@@ -184,7 +184,7 @@ export function BranchSettings({ branches }: { branches: BranchData[] }) {
           </label>
           {modalError ? <Alert tone="error">{modalError}</Alert> : null}
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Menyimpan..." : "Simpan Cabang"}
+            {pending ? "Menyimpan…" : "Simpan Cabang"}
           </Button>
         </form>
       </Modal>

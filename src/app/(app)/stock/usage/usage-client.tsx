@@ -121,7 +121,7 @@ export function UsageClient({
           }}
           className="h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm"
         >
-          <option value="">Pilih produk (stok &gt; 0)...</option>
+          <option value="">Pilih produk (stok &gt; 0)…</option>
           {available.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name} - stok {p.stock}
@@ -233,7 +233,7 @@ export function UsageClient({
 
       <Button type="button" className="w-full" onClick={submit} disabled={pending}>
         <Save className="h-4 w-4 shrink-0" />
-        {pending ? "Menyimpan..." : "Simpan Pemakaian"}
+        {pending ? "Menyimpan…" : "Simpan Pemakaian"}
       </Button>
 
       {available.length === 0 ? (

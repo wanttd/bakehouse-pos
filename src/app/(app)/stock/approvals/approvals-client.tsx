@@ -328,7 +328,7 @@ export function StockApprovalsClient({
               onClick={submitDirect}
               disabled={busy}
             >
-              {busy ? "Memproses..." : "Terapkan Langsung"}
+              {busy ? "Memproses…" : "Terapkan Langsung"}
             </Button>
           </div>
         </div>

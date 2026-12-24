@@ -83,15 +83,15 @@ export default async function CustomersPage({
 
       <div className="grid grid-cols-3 gap-2">
         <Card className="p-3">
-          <p className="text-[10px] uppercase tracking-wide text-stone-500">Total Unik</p>
+          <p className="text-xs font-medium text-stone-500">Total Unik</p>
           <p className="text-lg font-bold text-stone-900">{totalCustomers}</p>
         </Card>
         <Card className="p-3">
-          <p className="text-[10px] uppercase tracking-wide text-stone-500">Baru Bulan Ini</p>
+          <p className="text-xs font-medium text-stone-500">Baru Bulan Ini</p>
           <p className="text-lg font-bold text-brand-700">{newThisMonth}</p>
         </Card>
         <Card className="p-3">
-          <p className="text-[10px] uppercase tracking-wide text-stone-500">Repeat Order</p>
+          <p className="text-xs font-medium text-stone-500">Repeat Order</p>
           <p className="text-lg font-bold text-emerald-700">{repeatCustomers}</p>
         </Card>
       </div>
@@ -111,7 +111,7 @@ export default async function CustomersPage({
             <Label className="text-xs text-stone-500">Periode Tanggal</Label>
             <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="min-w-0">
-                <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
+                <span className="mb-0.5 block text-xs font-medium text-stone-500">
                   Dari
                 </span>
                 <Input
@@ -123,7 +123,7 @@ export default async function CustomersPage({
                 />
               </div>
               <div className="min-w-0">
-                <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
+                <span className="mb-0.5 block text-xs font-medium text-stone-500">
                   Sampai
                 </span>
                 <Input

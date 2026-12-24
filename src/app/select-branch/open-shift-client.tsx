@@ -107,7 +107,7 @@ export function OpenShiftClient({ branches }: { branches: Branch[] }) {
           </div>
           <Button type="submit" size="lg" className="w-full" disabled={pending}>
             <Play className="h-5 w-5 shrink-0" />
-            {pending ? "Membuka shift..." : "Konfirmasi Buka Shift"}
+            {pending ? "Membuka shift…" : "Konfirmasi Buka Shift"}
           </Button>
         </form>
       </Modal>

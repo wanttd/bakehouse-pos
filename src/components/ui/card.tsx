@@ -40,7 +40,11 @@ export function Alert({
     warning: "border-amber-200 bg-amber-50 text-amber-800",
   };
   return (
-    <div className={cn("rounded-xl border px-3 py-2 text-sm", tones[tone], className)}>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      aria-live={tone === "error" ? "assertive" : "polite"}
+      className={cn("rounded-xl border px-3 py-2 text-sm", tones[tone], className)}
+    >
       {children}
     </div>
   );

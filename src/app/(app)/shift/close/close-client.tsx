@@ -132,15 +132,15 @@ export function CloseShiftClient({ summary }: { summary: ShiftSummary }) {
 
         <div className="grid grid-cols-3 gap-2 rounded-xl border border-stone-200 p-3 text-center text-sm">
           <div>
-            <p className="text-[10px] uppercase text-stone-500">Total Fisik</p>
+            <p className="text-[11px] font-medium text-stone-500">Total Fisik</p>
             <p className="font-bold">{formatRupiah(totalActual)}</p>
           </div>
           <div>
-            <p className="text-[10px] uppercase text-stone-500">Expected</p>
+            <p className="text-[11px] font-medium text-stone-500">Expected</p>
             <p className="font-bold">{formatRupiah(summary.totals.expectedCash)}</p>
           </div>
           <div>
-            <p className="text-[10px] uppercase text-stone-500">Selisih Kas</p>
+            <p className="text-[11px] font-medium text-stone-500">Selisih Kas</p>
             <p
               className={`font-bold ${
                 variance === 0 ? "text-emerald-700" : variance > 0 ? "text-amber-700" : "text-rose-700"
@@ -336,7 +336,7 @@ export function CloseShiftClient({ summary }: { summary: ShiftSummary }) {
             >
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
               {pending
-                ? "Menutup shift..."
+                ? "Menutup shift…"
                 : varianceRows.length > 0
                   ? "Isi Keterangan Selisih"
                   : "Selesaikan & Tutup Shift"}
@@ -388,7 +388,7 @@ export function CloseShiftClient({ summary }: { summary: ShiftSummary }) {
 
           <Button type="button" className="w-full" onClick={submit} disabled={pending}>
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-            {pending ? "Menutup shift..." : "Selesaikan & Tutup Shift"}
+            {pending ? "Menutup shift…" : "Selesaikan & Tutup Shift"}
           </Button>
         </div>
       </Modal>

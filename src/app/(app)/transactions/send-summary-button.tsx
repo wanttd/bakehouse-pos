@@ -38,7 +38,7 @@ export function SendSummaryButton({
     <>
       <Button type="button" size="sm" onClick={start} disabled={loading} className="w-full sm:w-auto">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        {loading ? "Menyiapkan..." : label}
+        {loading ? "Menyiapkan…" : label}
       </Button>
       {error ? <p className="mt-1 text-xs text-rose-700">{error}</p> : null}
 

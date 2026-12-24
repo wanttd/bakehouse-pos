@@ -187,7 +187,7 @@ export default async function TransactionsPage({
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] uppercase text-stone-500">Omset Berjalan</p>
+              <p className="text-[11px] font-medium text-stone-500">Omset Berjalan</p>
               <p className="text-base font-bold text-brand-700">{formatRupiah(runningOmset)}</p>
             </div>
           </div>
@@ -273,7 +273,7 @@ export default async function TransactionsPage({
               <Label className="text-xs text-stone-500">Periode Tanggal</Label>
               <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
                 <div className="min-w-0">
-                  <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
+                  <span className="mb-0.5 block text-xs font-medium text-stone-500">
                     Dari
                   </span>
                   <Input
@@ -285,7 +285,7 @@ export default async function TransactionsPage({
                   />
                 </div>
                 <div className="min-w-0">
-                  <span className="mb-0.5 block text-[10px] font-medium uppercase tracking-wide text-stone-400">
+                  <span className="mb-0.5 block text-xs font-medium text-stone-500">
                     Sampai
                   </span>
                   <Input

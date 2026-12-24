@@ -34,7 +34,7 @@ export function RegisterForm() {
       </div>
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         <UserPlus className="h-5 w-5 shrink-0" />
-        {pending ? "Mendaftar..." : "Daftar Akun Kasir"}
+        {pending ? "Mendaftar…" : "Daftar Akun Kasir"}
       </Button>
       <p className="text-center text-sm text-stone-500">
         Sudah punya akun?{" "}

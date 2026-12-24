@@ -18,21 +18,25 @@ import {
   Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { SignOutButton } from "./sign-out-button";
 
-type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }> };
+type NavItem = {
+  href: string;
+  label: string;
+  shortLabel?: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
 
 function navItems(role: string, hasShift: boolean): NavItem[] {
   if (role === "SUPER_ADMIN") {
     return [
-      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/dashboard", label: "Dashboard", shortLabel: "Dasbor", icon: LayoutDashboard },
       { href: "/transactions", label: "Transaksi", icon: ReceiptText },
       { href: "/notifications", label: "Notifikasi", icon: Bell },
       { href: "/customers", label: "Customer", icon: Users },
       { href: "/stock", label: "Stok", icon: Package },
       { href: "/reports", label: "Laporan", icon: BarChart3 },
       { href: "/accounts", label: "Akun", icon: UserCog },
-      { href: "/settings", label: "Pengaturan", icon: Settings },
+      { href: "/settings", label: "Pengaturan", shortLabel: "Setelan", icon: Settings },
     ];
   }
 
@@ -59,8 +63,6 @@ export function SidebarNav({
   brandName,
   logoUrl,
   notificationCount = 0,
-  shiftOpenedAt,
-  shiftCode,
 }: {
   role: string;
   hasShift: boolean;
@@ -69,8 +71,6 @@ export function SidebarNav({
   brandName: string;
   logoUrl: string | null;
   notificationCount?: number;
-  shiftOpenedAt?: Date | string | null;
-  shiftCode?: string | null;
 }) {
   const pathname = usePathname();
   const items = navItems(role, hasShift);
@@ -91,7 +91,7 @@ export function SidebarNav({
           </div>
         )}
         <div className="hidden min-w-0 lg:block">
-          <p className="truncate text-sm font-bold text-stone-900">{brandName}</p>
+          <p className="truncate text-[13px] font-bold leading-tight text-stone-900">{brandName}</p>
           <p className="truncate text-xs text-stone-500">Point of Sale</p>
         </div>
       </div>
@@ -107,7 +107,7 @@ export function SidebarNav({
               key={item.href}
               href={item.href}
               className={cn(
-                "flex min-h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[9px] font-medium leading-tight",
+                "flex min-h-[52px] w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1.5 text-[11px] font-medium leading-tight",
                 "lg:h-11 lg:min-h-0 lg:flex-row lg:justify-start lg:gap-2.5 lg:px-3 lg:py-0 lg:text-sm",
                 active
                   ? "bg-brand-50 text-brand-700"
@@ -122,40 +122,20 @@ export function SidebarNav({
                   </span>
                 ) : null}
               </span>
-              <span className="w-full truncate text-center lg:w-auto lg:text-left">
-                {item.label}
-              </span>
+              <span className="w-full truncate text-center lg:hidden">{item.shortLabel ?? item.label}</span>
+              <span className="hidden lg:inline">{item.label}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="safe-bottom border-t border-stone-200 p-1.5 lg:hidden">
-        <SignOutButton
-          userName={userName}
-          hasActiveShift={hasShift}
-          branchName={branchName}
-          shiftOpenedAt={shiftOpenedAt}
-          shiftCode={shiftCode}
-          compact
-        />
-      </div>
-
       <div className="safe-bottom hidden border-t border-stone-200 p-3 lg:block">
-        <div className="mb-2 rounded-xl bg-stone-50 px-3 py-2">
+        <div className="rounded-xl bg-stone-50 px-3 py-2">
           <p className="truncate text-sm font-semibold text-stone-900">{userName}</p>
           <p className="truncate text-xs text-stone-500">
             {branchName || (role === "SUPER_ADMIN" ? "Super Admin" : "Kasir")}
           </p>
         </div>
-        <SignOutButton
-          userName={userName}
-          hasActiveShift={hasShift}
-          branchName={branchName}
-          shiftOpenedAt={shiftOpenedAt}
-          shiftCode={shiftCode}
-          full
-        />
       </div>
     </div>
   );

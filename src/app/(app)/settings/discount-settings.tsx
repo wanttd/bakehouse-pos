@@ -182,7 +182,7 @@ export function DiscountSettings({
           </label>
           {modalError ? <Alert tone="error">{modalError}</Alert> : null}
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Menyimpan..." : "Simpan Promo"}
+            {pending ? "Menyimpan…" : "Simpan Promo"}
           </Button>
         </form>
       </Modal>
